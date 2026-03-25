@@ -16,15 +16,16 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+# For LAN access (other PCs can connect), bind to 0.0.0.0
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 ## Quick checks
 
-Open these in the browser after startup:
+Open these in the browser (or from another PC using your machine IP) after startup:
 
-- `http://127.0.0.1:8000/health`
-- `http://127.0.0.1:8000/api/model/summary`
+- `http://<HOST_IP>:8000/health`
+- `http://<HOST_IP>:8000/api/model/summary`
 
 ## Routes
 
@@ -35,8 +36,8 @@ Open these in the browser after startup:
 
 ## Important note
 
-If the frontend shows proxy errors or `ECONNREFUSED 127.0.0.1:8000`, the backend is not running yet or crashed during startup.
+If the frontend shows proxy errors or `ECONNREFUSED`, the backend is not running yet, is bound to `127.0.0.1`, or crashed during startup. To allow LAN access, bind to `0.0.0.0` and open your firewall for the port.
 
 ## Current limitation
 
-The checkpoint is generating locally, but response quality may still be rough because the model likely needs more tuning around prompt format and decoding behavior.
+The checkpoint is generating locally, but response quality may still be rough because the model may need prompt-format or decoding tuning.
