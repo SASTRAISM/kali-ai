@@ -5,12 +5,18 @@ import logo from '../../assets/logo.png'
 type ChatPageProps = {
   onBackHome: () => void
   onLogout: () => void
+  userStorageKey: string
   userName: string
   userPhotoURL: string | null
 }
 
 type ChatMessage = {
   id: string
+  role: 'user' | 'assistant'
+  content: string
+}
+
+type BackendChatMessage = {
   role: 'user' | 'assistant'
   content: string
 }
@@ -61,21 +67,43 @@ function createInitialThreads(userName: string): ChatThread[] {
 }
 
 const MOBILE_BREAKPOINT = 1024
+const CHAT_STORAGE_PREFIX = 'kali-chat-threads'
+
+async function parseChatResponse(response: Response): Promise<{ reply?: string; detail?: string }> {
+  const rawBody = await response.text()
+
+  if (!rawBody) {
+    return {}
+  }
+
+  try {
+    return JSON.parse(rawBody) as { reply?: string; detail?: string }
+  } catch {
+    return {
+      detail: rawBody,
+    }
+  }
+}
 
 export function ChatPage({
   onBackHome,
   onLogout,
+  userStorageKey,
   userName,
   userPhotoURL,
 }: ChatPageProps) {
   const [threads, setThreads] = useState<ChatThread[]>(() => createInitialThreads(userName))
   const [activeThreadId, setActiveThreadId] = useState('new-chat')
   const [draft, setDraft] = useState('')
+  const [hasHydratedStorage, setHasHydratedStorage] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const messagesRef = useRef<HTMLDivElement | null>(null)
+  const storageKey = `${CHAT_STORAGE_PREFIX}:${userStorageKey}`
 
   const activeThread = threads.find((thread) => thread.id === activeThreadId) ?? threads[0]
   const showIntroState = activeThread.messages.length === 0 && !activeThread.locked
@@ -97,24 +125,69 @@ export function ChatPage({
   }, [])
 
   useEffect(() => {
-    setThreads((currentThreads) => {
-      const newChat = currentThreads.find((thread) => thread.id === 'new-chat')
-      const otherThreads = currentThreads.filter(
+    const initialThreads = createInitialThreads(userName)
+
+    try {
+      const savedValue = window.localStorage.getItem(storageKey)
+
+      if (!savedValue) {
+        setThreads(initialThreads)
+        setActiveThreadId('new-chat')
+        setHasHydratedStorage(true)
+        return
+      }
+
+      const parsed = JSON.parse(savedValue) as {
+        activeThreadId?: string
+        threads?: ChatThread[]
+      }
+
+      const savedThreads = Array.isArray(parsed.threads) ? parsed.threads : []
+      const newChat = savedThreads.find((thread) => thread.id === 'new-chat') ?? initialThreads[0]
+      const productNotes = initialThreads[1]
+      const otherThreads = savedThreads.filter(
         (thread) => thread.id !== 'new-chat' && thread.id !== 'product-notes',
       )
-
-      return [
+      const hydratedThreads = [
         {
-          id: 'new-chat',
-          title: newChat?.title ?? 'New chat',
-          intro: `${userName}`,
-          messages: newChat?.messages ?? [],
+          ...newChat,
+          intro: userName,
         },
-        createInitialThreads(userName)[1],
+        productNotes,
         ...otherThreads,
       ]
-    })
-  }, [userName])
+
+      setThreads(hydratedThreads)
+      setActiveThreadId(
+        hydratedThreads.some((thread) => thread.id === parsed.activeThreadId)
+          ? parsed.activeThreadId!
+          : hydratedThreads[0].id,
+      )
+      setHasHydratedStorage(true)
+    } catch {
+      setThreads(initialThreads)
+      setActiveThreadId('new-chat')
+      setHasHydratedStorage(true)
+    }
+  }, [storageKey, userName])
+
+  useEffect(() => {
+    if (!hasHydratedStorage) {
+      return
+    }
+
+    try {
+      window.localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          activeThreadId,
+          threads,
+        }),
+      )
+    } catch {
+      // Ignore storage quota or serialization failures in the UI.
+    }
+  }, [activeThreadId, hasHydratedStorage, storageKey, threads])
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -182,42 +255,101 @@ export function ChatPage({
     closeMobileSidebar()
   }
 
-  const handleSendMessage = () => {
+  const handleLogoutClick = () => {
+    try {
+      window.localStorage.removeItem(storageKey)
+    } catch {
+      // Ignore storage cleanup failures and continue logging out.
+    }
+
+    onLogout()
+  }
+
+  const handleSendMessage = async () => {
     const trimmedDraft = draft.trim()
 
-    if (!trimmedDraft || activeThread.locked) {
+    if (!trimmedDraft || activeThread.locked || isSending) {
       return
     }
 
     const timestamp = Date.now()
+    const threadId = activeThreadId
     const userMessage: ChatMessage = {
       id: `user-${timestamp}`,
       role: 'user',
       content: trimmedDraft,
     }
-
-    const assistantMessage: ChatMessage = {
-      id: `assistant-${timestamp}`,
-      role: 'assistant',
-      content:
-        'Message received. Replace this placeholder response with your real model call so replies render here like ChatGPT.',
-    }
+    const priorMessages = activeThread.messages.map<BackendChatMessage>((message) => ({
+      role: message.role,
+      content: message.content,
+    }))
 
     setThreads((currentThreads) =>
       currentThreads.map((thread) => {
-        if (thread.id !== activeThreadId) {
+        if (thread.id !== threadId) {
           return thread
         }
 
         return {
           ...thread,
           title: thread.messages.length === 0 ? trimmedDraft.slice(0, 30) || 'New chat' : thread.title,
-          messages: [...thread.messages, userMessage, assistantMessage],
+          messages: [...thread.messages, userMessage],
         }
       }),
     )
 
     setDraft('')
+    setErrorMessage(null)
+    setIsSending(true)
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: trimmedDraft,
+          history: priorMessages,
+        }),
+      })
+
+      const payload = await parseChatResponse(response)
+
+      if (!response.ok || !payload.reply) {
+        throw new Error(
+          payload.detail ??
+            'The local model backend is unavailable. Make sure the backend is running on http://127.0.0.1:8000.',
+        )
+      }
+
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: payload.reply,
+      }
+
+      setThreads((currentThreads) =>
+        currentThreads.map((thread) => {
+          if (thread.id !== threadId) {
+            return thread
+          }
+
+          return {
+            ...thread,
+            messages: [...thread.messages, assistantMessage],
+          }
+        }),
+      )
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : 'Failed to reach the local model backend. Make sure the backend is running on http://127.0.0.1:8000.',
+      )
+    } finally {
+      setIsSending(false)
+    }
   }
 
   const showDesktopCollapsed = !isMobile && sidebarCollapsed
@@ -406,11 +538,11 @@ export function ChatPage({
                     )}
                     <p className="truncate text-sm font-medium text-[#171717]">{userName}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E5E5] bg-white text-[#6d665b] transition hover:cursor-pointer hover:border-[#FACC15] hover:bg-[#FEF9C3]"
-                  >
+                    <button
+                      type="button"
+                      onClick={handleLogoutClick}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E5E5] bg-white text-[#6d665b] transition hover:cursor-pointer hover:border-[#FACC15] hover:bg-[#FEF9C3]"
+                    >
                     <LogOut size={16} />
                   </button>
                 </>
@@ -419,7 +551,7 @@ export function ChatPage({
             {showDesktopCollapsed ? (
               <button
                 type="button"
-                onClick={onLogout}
+                onClick={handleLogoutClick}
                 className="mt-3 flex w-full items-center justify-center rounded-xl border border-[#E5E5E5] bg-white py-2 text-[#6d665b] transition hover:cursor-pointer hover:border-[#FACC15] hover:bg-[#FEF9C3]"
               >
                 <LogOut size={16} />
@@ -482,7 +614,7 @@ export function ChatPage({
                         className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                       >
                         <div
-                          className={`max-w-[90%] rounded-[1.35rem] px-4 py-3 text-sm leading-6 sm:max-w-[85%] sm:rounded-[1.6rem] sm:px-5 sm:py-4 sm:text-[15px] sm:leading-7 md:max-w-2xl ${
+                          className={`max-w-[90%] overflow-hidden whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-[1.35rem] px-4 py-3 text-sm leading-6 sm:max-w-[85%] sm:rounded-[1.6rem] sm:px-5 sm:py-4 sm:text-[15px] sm:leading-7 md:max-w-2xl ${
                             message.role === 'user'
                               ? 'rounded-br-md bg-[#171717] text-white'
                               : 'rounded-bl-md border border-[#E5E5E5] bg-white text-[#171717]'
@@ -492,6 +624,20 @@ export function ChatPage({
                         </div>
                       </div>
                     ))}
+                    {isSending && !activeThread.locked ? (
+                      <div className="flex justify-start">
+                        <div className="max-w-[90%] overflow-hidden whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-[1.35rem] rounded-bl-md border border-[#E5E5E5] bg-white px-4 py-3 text-sm leading-6 text-[#6d665b] transition-colors duration-500 sm:max-w-[85%] sm:rounded-[1.6rem] sm:px-5 sm:py-4 sm:text-[15px] sm:leading-7 md:max-w-2xl">
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex h-5 w-5 items-center justify-center">
+                              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#E5E5E5] border-t-[#CA8A04]" />
+                            </span>
+                            <span className="bg-gradient-to-r from-[#6d665b] via-[#CA8A04] to-[#171717] bg-[length:200%_100%] bg-clip-text text-transparent transition-colors duration-500 animate-pulse">
+                              Thinking...
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}
@@ -503,23 +649,27 @@ export function ChatPage({
                     className="scrollbar-thin max-h-[220px] min-h-[52px] w-full resize-none overflow-y-auto border-0 bg-transparent px-1 text-[15px] leading-6 text-[#171717] outline-none sm:min-h-[56px] sm:text-base sm:leading-7"
                     placeholder={activeThread.locked ? 'Model notes are read-only.' : 'Message'}
                     value={draft}
-                    disabled={activeThread.locked}
+                    disabled={activeThread.locked || isSending}
                     onChange={(event) => setDraft(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' && !event.shiftKey) {
                         event.preventDefault()
-                        handleSendMessage()
+                        void handleSendMessage()
                       }
                     }}
                   />
                   <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#E5E5E5] pt-3 sm:mt-4">
                     <div className="text-xs text-[#737373] sm:text-sm">
-                      {activeThread.locked ? 'Reference only' : 'Shift + Enter for a new line'}
+                      {activeThread.locked
+                        ? 'Reference only'
+                        : errorMessage ?? (isSending ? 'Generating reply locally...' : 'Shift + Enter for a new line')}
                     </div>
                     <button
                       type="button"
-                      onClick={handleSendMessage}
-                      disabled={activeThread.locked}
+                      onClick={() => {
+                        void handleSendMessage()
+                      }}
+                      disabled={activeThread.locked || isSending}
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#171717] text-white transition hover:cursor-pointer hover:bg-gradient-to-tr hover:from-[#CA8A04] hover:via-[#FACC15] hover:to-[#A16207] disabled:cursor-not-allowed disabled:opacity-45 sm:h-11 sm:w-11"
                     >
                       <ArrowUp size={18} />
@@ -527,9 +677,6 @@ export function ChatPage({
                   </div>
                 </div>
               </div>
-
-              {/* TODO: Add your model API base URL and chat endpoint wiring here so sent prompts create real assistant messages. */}
-              {/* TODO: Add your provider auth/session link or SDK hookup here before connecting real model responses. */}
             </div>
           </div>
         </section>

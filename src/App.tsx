@@ -158,6 +158,7 @@ function App() {
         onLogout={() => {
           void handleLogout()
         }}
+        userStorageKey={user?.email ?? user?.displayName ?? 'guest'}
         userName={user?.displayName ?? 'Name'}
         userPhotoURL={user?.photoURL ?? null}
       />
