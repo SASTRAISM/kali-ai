@@ -91,8 +91,13 @@ cd d:\landing_site\kali-ai\backend
 
 ### Start Cloudflare Tunnel (Terminal 2)
 
+
 ```powershell
-# Run the named tunnel
+# Manually added command - holds good, prefer first //agalzh
+& 'C:\cloudflared\cloudflared.exe' tunnel --config C:\cloudflared\config\config.yml --protocol http2 run kauverylabs
+```
+```powershell
+# Run the named tunnel [avoid]
 & 'C:\cloudflared\cloudflared.exe' tunnel run kauverylabs
 ```
 
