@@ -1,184 +1,170 @@
-# Connecting to External Devices
+# Connecting to External Devices (with Tunnel)
 
-The backend and frontend run as separate, independent services. Clients (LAN, remote, or external) connect to the backend API directly via HTTP/HTTPS. This guide covers setup for the server machine and client connection instructions.
+The backend and frontend run as separate, independent services. **For secure, encrypted connection, use ngrok tunnel.** Clients connect via HTTPS tunnel URL instead of direct IP.
 
-## Quick Overview
+## Quick Overview (Tunnel Method)
 
-- **Server (this PC):** FastAPI backend listens on `0.0.0.0:8000` (all interfaces, fully separated from frontend).
-- **Clients (any device):** Connect to the backend API endpoints via `http://<SERVER_IP>:8000` or securely via `https://<SERVER_DOMAIN>:443` (with reverse proxy).
-- **Frontend (optional):** Can run on the same PC as backend or a separate machine/domain.
+- **Server (this PC):** FastAPI backend on localhost:8000, exposed via ngrok tunnel
+- **Clients (any device):** Connect to tunnel HTTPS URL (e.g., `https://abc123.ngrok.io`)
+- **Frontend (optional):** Can run on same PC as backend or separate machine, configured via `.env.local`
+
+For **direct connection** (LAN-only, no tunnel), see the "Old Direct Connection" section at the bottom.
 
 ---
 
-## 1) Server Setup (this PC)
+## Setup (ngrok Tunnel)
 
-### Install dependencies
+---
+
+## 1) Server PC (192.168.91.229) — Install ngrok & Start Tunnel
+
+### Install ngrok
+
+```powershell
+# Option A: Chocolatey (easiest)
+choco install ngrok
+
+# Option B: Manual download from https://ngrok.com/download
+# Extract and add C:\ngrok to PATH
+```
+
+### Create ngrok account & authenticate
+
+1. Sign up (free): https://ngrok.com/
+2. Get token: https://dashboard.ngrok.com/auth
+3. Run:
+
+```powershell
+ngrok config add-authtoken <YOUR_TOKEN>
+```
+
+### Install backend dependencies
 
 ```powershell
 cd C:\landing_model\backend
 if (!(Test-Path .venv)) { python -m venv .venv }
 .venv\Scripts\pip.exe install --upgrade pip
 .venv\Scripts\pip.exe install -r requirements.txt
-```
-
-### Verify checkpoint and GPU
-
-```powershell
 .venv\Scripts\python.exe check_env.py
 ```
 
-### Start the backend
+### Start backend + tunnel (one command)
 
 ```powershell
-.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000
+cd C:\landing_model\backend
+.\run_tunnel.ps1
 ```
 
-Or use the helper script:
-
-```powershell
-.\run_server.ps1
+When ngrok starts, you'll see:
+```
+Forwarding                     https://abc123def456.ngrok.io -> http://localhost:8000
 ```
 
-### Open Windows Firewall (if external access needed)
-
-For internet/external access, open port 8000:
-
-```powershell
-# Run as Administrator
-netsh advfirewall firewall add rule name="Model Backend" dir=in action=allow protocol=TCP localport=8000
-```
-
-### Test the server locally
-
-```bash
-curl http://localhost:8000/health
-curl http://localhost:8000/api/model/summary
-```
+**Copy this HTTPS URL** — you'll use it on the client PC in `.env.local`.
 
 ---
 
-## 2) Client Connection (LAN, Remote, External)
+## 2) Client PC (This One) — Configure Frontend
 
-Clients can connect from any network to `http://<SERVER_IP>:8000`:
+### Create `.env.local`
 
-### Health check
+In the project root (`C:\landing_model`), create file `.env.local`:
 
-```bash
-curl http://<SERVER_IP>:8000/health
+```
+VITE_API_URL=https://abc123def456.ngrok.io
 ```
 
-Response:
-```json
-{"status":"ok"}
+(Replace with the actual ngrok URL from step 1)
+
+### Start frontend
+
+```powershell
+npm install
+npm run dev
 ```
 
-### Model summary
+Frontend now connects to the backend via tunnel (HTTPS, encrypted).
+
+---
+
+## Test Tunnel Connection
+
+From **any device**, test the tunnel:
 
 ```bash
-curl http://<SERVER_IP>:8000/api/model/summary
-```
-
-### Chat example (POST)
-
-```bash
-curl -X POST "http://<SERVER_IP>:8000/api/chat" \
+curl https://abc123def456.ngrok.io/health
+curl https://abc123def456.ngrok.io/api/model/summary
+curl -X POST "https://abc123def456.ngrok.io/api/chat" \
   -H "Content-Type: application/json" \
   -d '{"message":"Hello","history":[]}'
 ```
 
 ---
 
-## 3) Production / Internet Access (Security-Critical)
+## Notes
 
-**WARNING:** Exposing `0.0.0.0:8000` directly to the internet is **NOT SECURE**. Use the following setup:
-
-### Option A: Reverse Proxy (Recommended)
-
-Use **nginx** or **Caddy** to:
-- Proxy requests from `https://<domain>:443` to `http://localhost:8000`
-- Provide HTTPS/TLS encryption
-- Add rate limiting and basic auth
-
-**Example nginx config:**
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name api.example.com;
-    
-    ssl_certificate /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
-    
-    # Optional: Basic auth
-    auth_basic "Restricted";
-    auth_basic_user_file /etc/nginx/.htpasswd;
-    
-    location / {
-        proxy_pass http://localhost:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Then restart nginx and clients connect to: `https://api.example.com/health`
-
-### Option B: SSH Tunnel (For Admin/Internal Use)
-
-On client machine:
-
-```bash
-ssh -L 8000:localhost:8000 user@server.ip
-curl http://localhost:8000/health
-```
-
-### Option C: ngrok (Quick Testing Only)
-
-```bash
-# Install ngrok
-ngrok http 8000
-
-# Public URL is provided, e.g.: https://abc123.ngrok.io
-curl https://abc123.ngrok.io/health
-```
+- **ngrok URL changes** on each restart (unless you use ngrok Pro for static URLs)
+- **Update `.env.local`** with new URL after each ngrok restart
+- **Don't commit `.env.local`** to Git (already in `.gitignore`)
+- Backend and frontend are **completely independent** services
+- Tunnel provides **HTTPS encryption** automatically
+- Works across **internet, not just LAN**
 
 ---
 
-## 4) For AI Agent Automation (Remote PC)
+## Troubleshooting
 
-Copy these artifacts to the remote PC:
+### "ngrok command not found"
+- Install: `choco install ngrok` or download from https://ngrok.com/download
+
+### "Invalid token"
+- Get auth token: https://dashboard.ngrok.com/auth
+- Run: `ngrok config add-authtoken <token>`
+
+### Frontend still connects to localhost
+- Check `.env.local` exists with correct URL
+- Run `npm run dev` again
+- Check browser console for actual URL being used
+
+### "Connection refused" from client
+- Confirm ngrok is running on server PC
+- Confirm backend is running
+- Test with: `curl https://<URL>/health`
+
+---
+
+## Switching Back to Direct Connection (LAN-only)
+
+To skip tunnel and use direct IP (same LAN):
+
+1. Delete `.env.local`
+2. Stop ngrok
+3. Frontend will use default `http://192.168.91.229:8000`
+
+---
+
+## Tunnel Cost
+
+- **ngrok free:** Works great, 40 conn/min, dynamic URL per session
+- **ngrok pro:** $5/month, static subdomain, better limits
+- **Cloudflare Tunnel:** Free alternative (more setup)
+
+---
+
+## For AI Agent Automation on Another PC
+
+Copy to remote PC:
 - `backend/` folder
 - `saras_merged_final (1).pt`
 - `unified_tokenizer.json`
 
-Agent setup checklist:
+Run on remote:
 
 ```powershell
 cd \path\to\backend
 python -m venv .venv
-.venv\Scripts\pip.exe install --upgrade pip
 .venv\Scripts\pip.exe install -r requirements.txt
-.venv\Scripts\python.exe check_env.py
-.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000
-# Open firewall (requires admin)
-netsh advfirewall firewall add rule name="Model Backend" dir=in action=allow protocol=TCP localport=8000
+.\run_tunnel.ps1
 ```
 
----
-
-## Performance & Hardware
-
-- **RAM:** Ensure sufficient RAM for the checkpoint (1.5 GB+).
-- **GPU:** NVIDIA GPU + CUDA drivers for fast inference. CPU-only will be slow.
-- **Network:** For external clients, use HTTPS (reverse proxy) and configure firewall rules appropriately.
-
----
-
-## Notes
-
-- Backend and frontend are **completely independent** services now.
-- Frontend can be deployed separately on another domain/server.
-- Clients connect directly to the backend API—no proxying through the frontend.
-- Never expose raw `0.0.0.0:8000` on public internet without reverse proxy + auth.
+Get ngrok URL and share it with clients via `.env.local`.

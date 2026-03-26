@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// API URL: use VITE_API_URL env var (for tunnel) or default to direct IP
+const apiUrl = process.env.VITE_API_URL || 'http://192.168.91.229:8000'
+
 export default defineConfig({
   plugins: [
     tailwindcss(),
@@ -11,7 +13,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://192.168.91.229:8000',
+        target: apiUrl,
         changeOrigin: true,
       },
     },

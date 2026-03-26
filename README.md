@@ -19,6 +19,67 @@ Before starting, make sure you have:
 
 ## Run from scratch
 
+### Option A: Tunnel Setup (Recommended for multi-PC / external access)
+
+For secure, encrypted connection between PCs or external access, use ngrok tunnel:
+
+**On server PC (192.168.91.229):**
+
+1. Install ngrok: https://ngrok.com/download or `choco install ngrok`
+2. Authenticate: `ngrok config add-authtoken <token>` (get token from https://dashboard.ngrok.com/auth)
+3. Start backend and tunnel:
+
+```powershell
+cd backend
+.\run_tunnel.ps1
+```
+
+Copy the ngrok HTTPS URL (e.g., `https://abc123.ngrok.io`)
+
+**On client PC (this one):**
+
+1. Create `.env.local`:
+
+```
+VITE_API_URL=https://abc123.ngrok.io
+```
+
+2. Start frontend:
+
+```powershell
+npm install
+npm run dev
+```
+
+See `backend/TUNNEL_SETUP.md` for full details.
+
+---
+
+### Option B: Direct Connection (LAN-only, no tunnel)
+
+For local network only (simpler, no external service needed):
+
+**On server PC:**
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+**On client PC (this one):**
+
+```powershell
+npm install
+npm run dev
+```
+
+Frontend will connect to `http://192.168.91.229:8000` by default.
+
+---
+
 ### 1. Start the backend
 
 Open a terminal in the project root:
