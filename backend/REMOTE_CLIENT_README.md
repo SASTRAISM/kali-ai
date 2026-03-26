@@ -1,41 +1,74 @@
-# Connecting to External Devices (with Tunnel)
+# Connecting to External Devices (Cloudflare Tunnel - Production)
 
-The backend and frontend run as separate, independent services. **For secure, encrypted connection, use ngrok tunnel.** Clients connect via HTTPS tunnel URL instead of direct IP.
+The backend and frontend run as separate, independent services. **For production deployment with custom domain, use Cloudflare Tunnel with named tunnels.** Clients connect via HTTPS subdomain (e.g., `https://kauverylabs.jetsonsastra.xyz`).
 
-## Quick Overview (Tunnel Method)
+## Quick Overview (Production Domain Method)
 
-- **Server (this PC):** FastAPI backend on localhost:8000, exposed via ngrok tunnel
-- **Clients (any device):** Connect to tunnel HTTPS URL (e.g., `https://abc123.ngrok.io`)
-- **Frontend (optional):** Can run on same PC as backend or separate machine, configured via `.env.local`
-
-For **direct connection** (LAN-only, no tunnel), see the "Old Direct Connection" section at the bottom.
-
----
-
-## Setup (ngrok Tunnel)
+- **Server (this PC):** FastAPI backend on localhost:8000, exposed via Cloudflare Tunnel
+- **Domain:** `jetsonsastra.xyz` (with SSL certificate)
+- **Subdomain:** `kauverylabs.jetsonsastra.xyz` → backend API
+- **Frontend:** Deployed to separate domain, connects to `kauverylabs.jetsonsastra.xyz`
+- **Security:** Full HTTPS with your SSL certificate
 
 ---
 
-## 1) Server PC (192.168.91.229) — Install ngrok & Start Tunnel
+## Setup (Production Domain - kauverylabs.jetsonsastra.xyz)
+- **Frontend:** Deployed to separate domain, connects to `kauverylabs.jetsonsastra.xyz`
+- **Security:** Full HTTPS with your SSL certificate
 
-### Install ngrok
+---
+
+## Setup (Production Domain - kauverylabs.jetsonsastra.xyz)
+
+---
+
+---
+
+## 1) Prerequisites - Domain Setup
+
+### Ensure your domain is managed by Cloudflare
+
+1. **Sign up/Login to Cloudflare**: https://cloudflare.com
+2. **Add your domain**: `jetsonsastra.xyz`
+3. **Update nameservers**: Point your domain registrar to Cloudflare nameservers
+4. **Verify SSL**: Ensure SSL/TLS encryption is set to "Full (strict)" or higher
+
+### Install cloudflared
 
 ```powershell
-# Option A: Chocolatey (easiest)
-choco install ngrok
+# Download and install cloudflared
+$url='https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe'
+$dest='C:\cloudflared\cloudflared.exe'
+New-Item -ItemType Directory -Path 'C:\cloudflared' -Force | Out-Null
+Invoke-WebRequest -Uri $url -OutFile $dest
 
-# Option B: Manual download from https://ngrok.com/download
-# Extract and add C:\ngrok to PATH
+# Verify installation
+& 'C:\cloudflared\cloudflared.exe' --version
 ```
 
-### Create ngrok account & authenticate
+---
 
-1. Sign up (free): https://ngrok.com/
-2. Get token: https://dashboard.ngrok.com/auth
-3. Run:
+## 2) Server PC Setup - Create Named Tunnel
+
+### Authenticate with Cloudflare (one-time)
 
 ```powershell
-ngrok config add-authtoken <YOUR_TOKEN>
+# This opens browser for authentication
+& 'C:\cloudflared\cloudflared.exe' login
+```
+
+### Create the tunnel
+
+```powershell
+# Create named tunnel
+& 'C:\cloudflared\cloudflared.exe' tunnel create kauverylabs
+```
+
+### Configure DNS routing
+
+```powershell
+# Route subdomain to tunnel
+& 'C:\cloudflared\cloudflared.exe' tunnel route dns kauverylabs kauverylabs.jetsonsastra.xyz
 ```
 
 ### Install backend dependencies
@@ -48,74 +81,130 @@ if (!(Test-Path .venv)) { python -m venv .venv }
 .venv\Scripts\python.exe check_env.py
 ```
 
-### Start backend + tunnel (one command)
+### Start Backend (Terminal 1)
 
 ```powershell
 cd d:\landing_site\kali-ai\backend
-.\run_tunnel.ps1
+.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info
 ```
 
-When ngrok starts, you'll see:
-```
-Forwarding                     https://abc123def456.ngrok.io -> http://localhost:8000
-```
-
-**Copy this HTTPS URL** — you'll use it on the client PC in `.env.local`.
-
----
-
-## 2) Client PC (This One) — Configure Frontend
-
-### Create `.env.local`
-
-In the project root (`C:\landing_model`), create file `.env.local`:
-
-```
-VITE_API_URL=https://abc123def456.ngrok.io
-```
-
-(Replace with the actual ngrok URL from step 1)
-
-### Start frontend
+### Start Cloudflare Tunnel (Terminal 2)
 
 ```powershell
-npm install
-npm run dev
+# Run the named tunnel
+& 'C:\cloudflared\cloudflared.exe' tunnel run kauverylabs
 ```
 
-Frontend now connects to the backend via tunnel (HTTPS, encrypted).
+**OR use config file (recommended for production):**
+
+```powershell
+# Using the config file we created
+& 'C:\cloudflared\cloudflared.exe' tunnel --config C:\cloudflared\config\config.yml run kauverylabs
+```
 
 ---
 
-## Test Tunnel Connection
+## 3) Client/Frontend Setup
 
-From **any device**, test the tunnel:
+### Create `.env.local` in frontend project
+
+```
+VITE_API_URL=https://kauverylabs.jetsonsastra.xyz
+```
+
+### Deploy frontend to your separate domain
+
+The frontend will now connect to `https://kauverylabs.jetsonsastra.xyz` for all API calls.
+
+---
+
+## 4) Test Production Setup
+
+From **any device**, test the subdomain:
 
 ```bash
-curl https://abc123def456.ngrok.io/health
-curl https://abc123def456.ngrok.io/api/model/summary
-curl -X POST "https://abc123def456.ngrok.io/api/chat" \
+curl https://kauverylabs.jetsonsastra.xyz/health
+curl https://kauverylabs.jetsonsastra.xyz/api/model/summary
+curl -X POST "https://kauverylabs.jetsonsastra.xyz/api/chat" \
   -H "Content-Type: application/json" \
-  -d '{"message":"Hello","history":[]}'
+  -d '{"message":"Hello from production","history":[]}'
 ```
 
 ---
 
 ## Notes
 
-- **ngrok URL changes** on each restart (unless you use ngrok Pro for static URLs)
-- **Update `.env.local`** with new URL after each ngrok restart
-- **Don't commit `.env.local`** to Git (already in `.gitignore`)
-- Backend and frontend are **completely independent** services
-- Tunnel provides **HTTPS encryption** automatically
-- Works across **internet, not just LAN**
+- **Subdomain is persistent**: `kauverylabs.jetsonsastra.xyz` stays the same across restarts
+- **SSL Certificate**: Uses your domain's SSL certificate automatically
+- **Global CDN**: Traffic goes through Cloudflare's global network
+- **Production Ready**: Suitable for real deployments
+- **Frontend Deployment**: Can be on any domain/hosting service
 
 ---
 
 ## Troubleshooting
 
-### "ngrok command not found"
-- Install: `choco install ngrok` or download from https://ngrok.com/download
+### "cloudflared login" fails
+- Ensure you're logged into Cloudflare dashboard
+- Try in a real browser environment (not headless)
+
+### DNS not resolving
+- Check Cloudflare DNS settings for `kauverylabs.jetsonsastra.xyz`
+- Ensure it's a CNAME record pointing to the tunnel
+- Wait 5-10 minutes for DNS propagation
+
+### Tunnel not connecting
+- Verify backend is running: `curl http://127.0.0.1:8000/health`
+- Check tunnel status: `cloudflared tunnel list`
+- Restart tunnel: `cloudflared tunnel restart kauverylabs`
+
+### SSL issues
+- Ensure domain SSL is properly configured in Cloudflare
+- Check SSL/TLS settings are set to "Full (strict)" or higher
+
+---
+
+## Alternative: Quick Tunnel (Development Only)
+
+For testing without domain setup, use quick tunnels:
+
+```powershell
+# Start backend first
+cd d:\landing_site\kali-ai\backend
+.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info
+
+# In another terminal
+& 'C:\cloudflared\cloudflared.exe' tunnel --url http://127.0.0.1:8000
+```
+
+This gives temporary URLs like `https://random-name.trycloudflare.com`
+
+---
+
+## For AI Agent Automation
+
+Copy to production server:
+- `backend/` folder
+- `saras_merged_final (1).pt`
+- `unified_tokenizer.json`
+- `C:\cloudflared\` folder (with config)
+
+Run on production server:
+
+```powershell
+cd \path\to\backend
+python -m venv .venv
+.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info
+
+# In another terminal/session
+& 'C:\cloudflared\cloudflared.exe' tunnel --config C:\cloudflared\config\config.yml run kauverylabs
+```
+
+The subdomain `https://kauverylabs.jetsonsastra.xyz` will be accessible globally!
 
 ### "Invalid token"
 - Get auth token: https://dashboard.ngrok.com/auth
@@ -124,47 +213,60 @@ curl -X POST "https://abc123def456.ngrok.io/api/chat" \
 ### Frontend still connects to localhost
 - Check `.env.local` exists with correct URL
 - Run `npm run dev` again
-- Check browser console for actual URL being used
-
-### "Connection refused" from client
-- Confirm ngrok is running on server PC
-- Confirm backend is running
-- Test with: `curl https://<URL>/health`
+### Backend not responding through tunnel
+1. Verify backend is running: `curl http://127.0.0.1:8000/health`
+2. Check tunnel status: `cloudflared tunnel list`
+3. Check tunnel logs: `cloudflared tunnel --config C:\cloudflared\config\config.yml run kauverylabs`
+4. Restart tunnel: `cloudflared tunnel restart kauverylabs`
+5. Verify DNS: `nslookup kauverylabs.jetsonsastra.xyz`
 
 ---
 
-## Switching Back to Direct Connection (LAN-only)
+## Direct Connection (LAN-only, no Tunnel)
 
-To skip tunnel and use direct IP (same LAN):
+To use direct IP on same network instead of tunnel:
 
 1. Delete `.env.local`
-2. Stop ngrok
+2. Stop cloudflared
 3. Frontend will use default `http://192.168.91.229:8000`
 
----
-
-## Tunnel Cost
-
-- **ngrok free:** Works great, 40 conn/min, dynamic URL per session
-- **ngrok pro:** $5/month, static subdomain, better limits
-- **Cloudflare Tunnel:** Free alternative (more setup)
+**NOTE:** Direct connection is limited to LAN. For external/remote access, use Cloudflare Tunnel.
 
 ---
 
-## For AI Agent Automation on Another PC
+## Tunnel Features
 
-Copy to remote PC:
+- **Cloudflare Tunnel (Production):** ✅ Custom domain, ✅ SSL certificate, ✅ Globally accessible, ✅ Persistent URLs, ✅ Enterprise features
+- **Quick Tunnel (Development):** ✅ Free, ✅ No setup, ✅ Temporary URLs
+- **Direct connection:** Fast LAN-only, no encryption
+
+---
+
+## For AI Agent Automation on Production Server
+
+Copy to production server:
 - `backend/` folder
 - `saras_merged_final (1).pt`
 - `unified_tokenizer.json`
+- `C:\cloudflared\` folder (with config and credentials)
 
-Run on remote:
+Run on production server:
 
 ```powershell
+# Set up tunnel (one-time)
+& 'C:\cloudflared\cloudflared.exe' login
+& 'C:\cloudflared\cloudflared.exe' tunnel create kauverylabs
+& 'C:\cloudflared\cloudflared.exe' tunnel route dns kauverylabs kauverylabs.jetsonsastra.xyz
+
+# Start services
 cd \path\to\backend
 python -m venv .venv
 .venv\Scripts\pip.exe install -r requirements.txt
-.\run_tunnel.ps1
+.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info
+
+# In another terminal/session
+& 'C:\cloudflared\cloudflared.exe' tunnel --config C:\cloudflared\config\config.yml run kauverylabs
 ```
 
-Get ngrok URL and share it with clients via `.env.local`.
+The subdomain `https://kauverylabs.jetsonsastra.xyz` will be accessible globally with your SSL certificate!
