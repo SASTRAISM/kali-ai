@@ -16,16 +16,26 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-# For LAN access (other PCs can connect), bind to 0.0.0.0
+# Backend listens on all interfaces (0.0.0.0)
 python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+Or use the helper script:
+
+```powershell
+.\run_server.ps1
 ```
 
 ## Quick checks
 
-Open these in the browser (or from another PC using your machine IP) after startup:
+After startup, test the server locally:
 
-- `http://<HOST_IP>:8000/health`
-- `http://<HOST_IP>:8000/api/model/summary`
+```bash
+curl http://localhost:8000/health
+curl http://localhost:8000/api/model/summary
+```
+
+For client connections (LAN, remote, external), see `REMOTE_CLIENT_README.md`.
 
 ## Routes
 
@@ -36,7 +46,7 @@ Open these in the browser (or from another PC using your machine IP) after start
 
 ## Important note
 
-If the frontend shows proxy errors or `ECONNREFUSED`, the backend is not running yet, is bound to `127.0.0.1`, or crashed during startup. To allow LAN access, bind to `0.0.0.0` and open your firewall for the port.
+If the frontend shows proxy errors or `ECONNREFUSED`, the backend is not running. Confirm it started with `curl http://localhost:8000/health` or check the server terminal.
 
 ## Current limitation
 

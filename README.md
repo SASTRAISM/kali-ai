@@ -28,10 +28,8 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-# For local-only testing (loopback):
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
-
-# To allow other machines on your LAN to connect, bind to all interfaces:
+# Backend runs independently on 0.0.0.0 (all interfaces)
+# Frontend and external devices connect via HTTP/HTTPS
 python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -41,7 +39,7 @@ You should then be able to open:
 - `http://127.0.0.1:8000/api/model/summary`
  - `http://127.0.0.1:8000/api/model/summary`
 
-If you want to expose the backend to other machines on your LAN, update `backend/.env` to set `BACKEND_HOST=0.0.0.0`, or start uvicorn with `--host 0.0.0.0`. See `backend/REMOTE_CLIENT_README.md` for exact client commands.
+The backend is configured to accept connections from any device (LAN, remote, external). For external access and security, see `backend/REMOTE_CLIENT_README.md` for best practices (reverse proxy, HTTPS, authentication, firewall rules).
 
 ### 2. Start the frontend
 
@@ -56,11 +54,12 @@ Vite will start the website, usually on:
 
 - `http://localhost:5173`
 
-The frontend is configured to proxy `/api/*` requests to:
+The frontend and backend are **independent services**. They can run on the same machine or separately:
 
-- `http://127.0.0.1:8000`
+- **Same machine:** Frontend proxies `/api/*` to `http://127.0.0.1:8000` (default in `vite.config.ts`)
+- **Different machines/external:** Update frontend config to point to the backend's external IP or domain.
 
-So the backend must already be running before chat will work.
+For external backend setup, see `backend/REMOTE_CLIENT_README.md`.
 
 ## Local usage flow
 
