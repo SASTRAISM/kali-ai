@@ -1,7 +1,6 @@
-@echo off
-REM run_tunnel.ps1 - Start backend and ngrok tunnel together
-REM Run from: C:\landing_model\backend
-REM This script starts the backend on localhost:8000 and exposes it via ngrok tunnel
+# run_tunnel.ps1 - Start backend and ngrok tunnel together
+# Run from: C:\landing_model\backend
+# This script starts the backend on localhost:8000 and exposes it via ngrok tunnel
 
 Write-Output "Starting backend server..."
 .venv\Scripts\Activate.ps1
@@ -13,8 +12,14 @@ Write-Output "When ngrok starts, copy the HTTPS forwarding URL (e.g., https://ab
 Write-Output "and add it to .env.local on the client PC as: VITE_API_URL=https://abc123.ngrok.io"
 Write-Output ""
 
+if (-not (Get-Command ngrok -ErrorAction SilentlyContinue)) {
+    Write-Error "ngrok is not installed or not in PATH. Install ngrok and re-run this script."
+    Write-Error "Install: choco install ngrok OR download from https://ngrok.com/download"
+    return
+}
+
 Start-Job -ScriptBlock {
-    Set-Location c:\landing_model\backend
+    Set-Location D:\landing_site\kali-ai\backend
     .venv\Scripts\Activate.ps1
     .venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level info
 } -Name "backend_server"

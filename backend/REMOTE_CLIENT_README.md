@@ -41,7 +41,7 @@ ngrok config add-authtoken <YOUR_TOKEN>
 ### Install backend dependencies
 
 ```powershell
-cd C:\landing_model\backend
+cd d:\landing_site\kali-ai\backend
 if (!(Test-Path .venv)) { python -m venv .venv }
 .venv\Scripts\pip.exe install --upgrade pip
 .venv\Scripts\pip.exe install -r requirements.txt
@@ -51,7 +51,7 @@ if (!(Test-Path .venv)) { python -m venv .venv }
 ### Start backend + tunnel (one command)
 
 ```powershell
-cd C:\landing_model\backend
+cd d:\landing_site\kali-ai\backend
 .\run_tunnel.ps1
 ```
 
