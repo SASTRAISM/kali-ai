@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, LogOut, PanelLeftClose, PanelLeftOpen, SquarePen, X } from 'lucide-react'
 import logo from '../../assets/logo.png'
+import { apiBaseUrl, buildApiUrl } from '../../lib/api'
 
 type ChatPageProps = {
   onBackHome: () => void
@@ -303,7 +304,7 @@ export function ChatPage({
     setIsSending(true)
 
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(buildApiUrl('/api/chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -319,7 +320,7 @@ export function ChatPage({
       if (!response.ok || !payload.reply) {
         throw new Error(
           payload.detail ??
-            'The local model backend is unavailable. Make sure the backend is running on http://127.0.0.1:8000.',
+            `The model backend is unavailable. Make sure ${apiBaseUrl} is reachable and the server is running.`,
         )
       }
 
@@ -345,7 +346,7 @@ export function ChatPage({
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : 'Failed to reach the local model backend. Make sure the backend is running on http://127.0.0.1:8000.',
+          : `Failed to reach the model backend at ${apiBaseUrl}.`,
       )
     } finally {
       setIsSending(false)
@@ -662,7 +663,7 @@ export function ChatPage({
                     <div className="text-xs text-[#737373] sm:text-sm">
                       {activeThread.locked
                         ? 'Reference only'
-                        : errorMessage ?? (isSending ? 'Generating reply locally...' : 'Shift + Enter for a new line')}
+                        : errorMessage ?? (isSending ? `Generating reply via ${apiBaseUrl}...` : 'Shift + Enter for a new line')}
                     </div>
                     <button
                       type="button"
