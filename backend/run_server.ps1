@@ -1,5 +1,4 @@
-@echo off
-REM Activate virtual environment and run uvicorn using .env values if present
+# Activate virtual environment and run uvicorn using .env values if present
 if (Test-Path .venv\Scripts\Activate.ps1) {
     & .venv\Scripts\Activate.ps1
 }
