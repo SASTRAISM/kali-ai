@@ -1,13 +1,13 @@
 # Backend
 
-This folder contains the local FastAPI server for the website.
+This folder contains the FastAPI server that loads the local checkpoint and serves the frontend.
 
 ## What it does
 
 - loads `saras_merged_final (1).pt`
 - loads `unified_tokenizer.json`
-- exposes local API routes for the frontend
-- runs local text generation for the chat page
+- exposes API routes for the frontend
+- runs text generation for the chat page
 
 ## Start the backend
 
@@ -16,8 +16,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-# Backend listens on all interfaces (0.0.0.0)
-python -m uvicorn main:app --host 0.0.0.0 --port 8000
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Or use the helper script:
@@ -28,14 +27,22 @@ Or use the helper script:
 
 ## Quick checks
 
-After startup, test the server locally:
+After startup, test the server on the model host:
 
 ```bash
-curl http://localhost:8000/health
-curl http://localhost:8000/api/model/summary
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/api/model/summary
 ```
 
-For client connections (LAN, remote, external), see `REMOTE_CLIENT_README.md`.
+For Cloudflare Tunnel setup, see `REMOTE_CLIENT_README.md`.
+
+## CORS
+
+Set `FRONTEND_ORIGINS` in `backend/.env` when you need multiple allowed frontend origins:
+
+```env
+FRONTEND_ORIGINS=http://localhost:5173,https://your-frontend-domain.example
+```
 
 ## Routes
 
@@ -46,7 +53,7 @@ For client connections (LAN, remote, external), see `REMOTE_CLIENT_README.md`.
 
 ## Important note
 
-If the frontend shows proxy errors or `ECONNREFUSED`, the backend is not running. Confirm it started with `curl http://localhost:8000/health` or check the server terminal.
+If the frontend cannot reach the API, confirm the backend responds at `http://127.0.0.1:8000/health` and that the Cloudflare Tunnel is forwarding traffic correctly.
 
 ## Current limitation
 
