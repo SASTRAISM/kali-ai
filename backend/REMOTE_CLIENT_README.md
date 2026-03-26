@@ -52,6 +52,17 @@ VITE_API_URL=https://kauverylabs.jetsonsastra.xyz
 
 Allow your development and deployed frontend origins in `backend/.env`:
 
+```powershell
+# Manually added command - holds good, prefer first //agalzh
+& 'C:\cloudflared\cloudflared.exe' tunnel --config C:\cloudflared\config\config.yml --protocol http2 run kauverylabs
+```
+```powershell
+# Run the named tunnel [avoid]
+& 'C:\cloudflared\cloudflared.exe' tunnel run kauverylabs
+```
+
+**OR use config file (recommended for production):**
+
 ```env
 FRONTEND_ORIGINS=http://localhost:5173,https://your-frontend-domain.example
 ```
