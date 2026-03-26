@@ -28,13 +28,20 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+# For local-only testing (loopback):
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+# To allow other machines on your LAN to connect, bind to all interfaces:
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 You should then be able to open:
 
 - `http://127.0.0.1:8000/health`
 - `http://127.0.0.1:8000/api/model/summary`
+ - `http://127.0.0.1:8000/api/model/summary`
+
+If you want to expose the backend to other machines on your LAN, update `backend/.env` to set `BACKEND_HOST=0.0.0.0`, or start uvicorn with `--host 0.0.0.0`. See `backend/REMOTE_CLIENT_README.md` for exact client commands.
 
 ### 2. Start the frontend
 
@@ -110,6 +117,12 @@ The backend is loading and generating from the checkpoint, but the checkpoint ma
 cd backend
 .venv\Scripts\activate
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+# Quick helper (recommended for LAN hosting):
+.\run_server.ps1
+
+# Diagnostics (verify checkpoint, tokenizer and GPU):
+.venv\Scripts\python.exe check_env.py
 ```
 
 ### Frontend
