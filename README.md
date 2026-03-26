@@ -1,6 +1,6 @@
 # KALI AI Web
 
-This repo contains a React frontend and a FastAPI backend for the local model. The frontend now targets the Cloudflare Tunnel endpoint `https://kauverylabs.jetsonsastra.xyz` for API traffic by default.
+This repo contains a React frontend and a FastAPI backend for the local model.
 
 ## Project structure
 
@@ -24,11 +24,7 @@ npm install
 npm run dev
 ```
 
-The frontend calls `https://kauverylabs.jetsonsastra.xyz` by default. To override that for a different environment, create `.env.local`:
 
-```env
-VITE_API_URL=https://kauverylabs.jetsonsastra.xyz
-```
 
 ## Backend setup
 
