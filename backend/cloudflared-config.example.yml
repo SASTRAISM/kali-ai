@@ -1,6 +1,8 @@
 tunnel: kauverylabs
 credentials-file: C:\cloudflared\kauverylabs.json
 
+protocol: http2
+
 ingress:
   - hostname: kauverylabs.jetsonsastra.xyz
     service: http://127.0.0.1:8000
