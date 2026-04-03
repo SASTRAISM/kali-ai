@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import logo from '../../assets/logo.png'
-import { isFirebaseConfigured, signInWithGoogle, type AuthUser } from '../../firebase'
+import { isFirebaseConfigured, isRedirectSignInPending, signInWithGoogle, type AuthUser } from '../../firebase'
 
 type SignInPageProps = {
   onBack: () => void
@@ -31,14 +32,26 @@ function GoogleLogo() {
 
 export function SignInPage({ onBack, onSuccess }: SignInPageProps) {
   const firebaseReady = isFirebaseConfigured()
+  const [isSubmitting, setIsSubmitting] = useState(isRedirectSignInPending())
+  const [statusMessage, setStatusMessage] = useState<string | null>(
+    isRedirectSignInPending() ? 'Completing Google sign-in...' : null,
+  )
 
   const handleGoogleSignIn = async () => {
+    setIsSubmitting(true)
+    setStatusMessage('Opening Google sign-in...')
+
     try {
       const user = await signInWithGoogle()
       if (user) {
         onSuccess(user)
+        return
       }
+
+      setStatusMessage('Redirecting to Google...')
     } catch (error) {
+      setIsSubmitting(false)
+      setStatusMessage(null)
       console.error(error)
       window.alert(
         firebaseReady
@@ -86,11 +99,16 @@ export function SignInPage({ onBack, onSuccess }: SignInPageProps) {
               onClick={() => {
                 void handleGoogleSignIn()
               }}
-              className="flex hover:cursor-pointer w-full items-center justify-center gap-3 rounded-2xl border border-[#D4D4D4] bg-white px-5 py-4 text-sm font-semibold text-[#171717] transition hover:border-[#FACC15] hover:bg-[#FEF9C3]"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-3 rounded-2xl border border-[#D4D4D4] bg-white px-5 py-4 text-sm font-semibold text-[#171717] transition hover:cursor-pointer hover:border-[#FACC15] hover:bg-[#FEF9C3] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <GoogleLogo />
-              <span>Sign in with Google</span>
+              <span>{isSubmitting ? 'Continuing with Google...' : 'Sign in with Google'}</span>
             </button>
+
+            {statusMessage ? (
+              <p className="mt-3 text-center text-sm text-[#737373]">{statusMessage}</p>
+            ) : null}
 
             <div className="mt-6 rounded-[1.5rem] bg-gradient-to-br from-[#FACC15] via-[#FEF9C3] to-[#FFFFFF] p-5">
               <p className="text-xs font-semibold tracking-[0.16em] text-[#8A7A62] uppercase">

@@ -1,9 +1,11 @@
 import { initializeApp } from 'firebase/app'
 import {
+  browserLocalPersistence,
   GoogleAuthProvider,
   getAuth,
   getRedirectResult,
   onAuthStateChanged,
+  setPersistence,
   signInWithRedirect,
   signInWithPopup,
   signOut,
@@ -28,6 +30,8 @@ const hasFirebaseConfig = Object.values(firebaseConfig).every(Boolean)
 const app = hasFirebaseConfig ? initializeApp(firebaseConfig) : null
 const auth = app ? getAuth(app) : null
 const provider = new GoogleAuthProvider()
+const REDIRECT_PENDING_KEY = 'kali-auth-redirect-pending'
+let persistenceReady: Promise<void> | null = null
 
 provider.setCustomParameters({
   prompt: 'select_account',
@@ -45,6 +49,19 @@ function assertFirebaseReady() {
   if (!auth) {
     throw new Error('Firebase is not configured. Add your VITE_FIREBASE_* env values first.')
   }
+}
+
+async function ensureAuthPersistence() {
+  assertFirebaseReady()
+
+  if (!persistenceReady) {
+    persistenceReady = setPersistence(auth!, browserLocalPersistence).catch((error) => {
+      persistenceReady = null
+      throw error
+    })
+  }
+
+  await persistenceReady
 }
 
 function shouldPreferRedirect() {
@@ -85,14 +102,30 @@ export function subscribeToAuth(callback: (user: AuthUser | null) => void) {
 
 export async function finishRedirectSignIn() {
   assertFirebaseReady()
-  const result = await getRedirectResult(auth!)
-  return result ? mapUser(result.user) : null
+  await ensureAuthPersistence()
+
+  try {
+    const result = await getRedirectResult(auth!)
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(REDIRECT_PENDING_KEY)
+    }
+    return result ? mapUser(result.user) : null
+  } catch (error) {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(REDIRECT_PENDING_KEY)
+    }
+    throw error
+  }
 }
 
 export async function signInWithGoogle() {
   assertFirebaseReady()
+  await ensureAuthPersistence()
 
   if (shouldPreferRedirect()) {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1')
+    }
     await signInWithRedirect(auth!, provider)
     return null
   }
@@ -102,6 +135,9 @@ export async function signInWithGoogle() {
     return mapUser(result.user)
   } catch (error) {
     if (shouldFallbackToRedirect(error)) {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1')
+      }
       await signInWithRedirect(auth!, provider)
       return null
     }
@@ -113,4 +149,12 @@ export async function signInWithGoogle() {
 export async function signOutUser() {
   assertFirebaseReady()
   await signOut(auth!)
+}
+
+export function isRedirectSignInPending() {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  return window.sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1'
 }
