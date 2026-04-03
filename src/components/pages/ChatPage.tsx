@@ -663,7 +663,7 @@ export function ChatPage({
                     <div className="text-xs text-[#737373] sm:text-sm">
                       {activeThread.locked
                         ? 'Reference only'
-                        : errorMessage ?? (isSending ? `Generating reply via ${apiBaseUrl}...` : 'Shift + Enter for a new line')}
+                        : errorMessage ?? (isSending ? `Generating reply...` : 'Shift + Enter for a new line')}
                     </div>
                     <button
                       type="button"
