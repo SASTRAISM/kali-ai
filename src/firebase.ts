@@ -64,18 +64,6 @@ async function ensureAuthPersistence() {
   await persistenceReady
 }
 
-function shouldPreferRedirect() {
-  if (typeof window === 'undefined') {
-    return false
-  }
-
-  const isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches ?? false
-  const isMobileUserAgent =
-    /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent)
-
-  return isTouchDevice || isMobileUserAgent
-}
-
 function shouldFallbackToRedirect(error: unknown) {
   if (!error || typeof error !== 'object' || !('code' in error)) {
     return false
@@ -121,14 +109,6 @@ export async function finishRedirectSignIn() {
 export async function signInWithGoogle() {
   assertFirebaseReady()
   await ensureAuthPersistence()
-
-  if (shouldPreferRedirect()) {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1')
-    }
-    await signInWithRedirect(auth!, provider)
-    return null
-  }
 
   try {
     const result = await signInWithPopup(auth!, provider)
