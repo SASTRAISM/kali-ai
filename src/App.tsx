@@ -11,7 +11,14 @@ import { TrustStrip } from './components/landing/TrustStrip'
 import { WorkflowSection } from './components/landing/WorkflowSection'
 import { ChatPage } from './components/pages/ChatPage'
 import { SignInPage } from './components/pages/SignInPage'
-import { finishRedirectSignIn, signOutUser, subscribeToAuth, type AuthUser } from './firebase'
+import {
+  clearRedirectSignInPending,
+  finishRedirectSignIn,
+  isRedirectSignInPending,
+  signOutUser,
+  subscribeToAuth,
+  type AuthUser,
+} from './firebase'
 
 type Route = '/' | '/sign-in' | '/chat'
 
@@ -59,6 +66,7 @@ function App() {
   const [route, setRoute] = useState<Route>(() => getRouteFromLocation())
   const [user, setUser] = useState<AuthUser | null>(null)
   const [authResolved, setAuthResolved] = useState(false)
+  const [redirectPending, setRedirectPending] = useState(() => isRedirectSignInPending())
 
   useEffect(() => {
     const syncRoute = () => {
@@ -84,18 +92,29 @@ function App() {
     let unsubscribe: () => void = () => {}
 
     const initAuth = async () => {
+      let redirectUser: AuthUser | null = null
+
       try {
-        await finishRedirectSignIn()
+        redirectUser = await finishRedirectSignIn()
       } catch (error) {
         console.error(error)
+        clearRedirectSignInPending()
       }
 
       if (!active) {
         return
       }
 
+      if (redirectUser) {
+        setUser(redirectUser)
+        setRedirectPending(false)
+        setAuthResolved(true)
+        navigateTo('/chat')
+      }
+
       unsubscribe = subscribeToAuth((nextUser) => {
         setUser(nextUser)
+        setRedirectPending(false)
         setAuthResolved(true)
       })
     }
@@ -116,6 +135,7 @@ function App() {
 
   const handleSignInSuccess = (nextUser: AuthUser) => {
     setUser(nextUser)
+    setRedirectPending(false)
     navigateTo('/chat')
   }
 
@@ -133,7 +153,7 @@ function App() {
   }
 
   useEffect(() => {
-    if (!authResolved) {
+    if (!authResolved || redirectPending) {
       return
     }
 
@@ -145,7 +165,7 @@ function App() {
     if (!user && route === '/chat') {
       navigateTo('/sign-in')
     }
-  }, [authResolved, route, user])
+  }, [authResolved, redirectPending, route, user])
 
   if (route === '/sign-in') {
     return <SignInPage onBack={() => navigateTo('/')} onSuccess={handleSignInSuccess} />

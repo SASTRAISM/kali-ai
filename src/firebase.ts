@@ -158,3 +158,11 @@ export function isRedirectSignInPending() {
 
   return window.sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1'
 }
+
+export function clearRedirectSignInPending() {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.sessionStorage.removeItem(REDIRECT_PENDING_KEY)
+}
