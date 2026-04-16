@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import torch
@@ -225,28 +224,80 @@ class LocalModelRuntime:
         self,
         token_ids: list[int],
         *,
-        max_new_tokens: int = 200,
-        temperature: float = 0.8,
-        top_k: int = 50,
+        max_new_tokens: int = 64,
+        temperature: float = 0.35,
+        top_k: int = 40,
+        top_p: float = 0.9,
+        repetition_penalty: float = 1.15,
         eos_token_id: int = 2,
         stop_token_ids: set[int] | None = None,
+        stop_sequences: list[list[int]] | None = None,
+        blocked_token_ids: set[int] | None = None,
         context_window: int = 512,
     ) -> list[int]:
         model = self.load()
         generated = list(token_ids)
         stop_ids = stop_token_ids or {eos_token_id}
+        blocked_ids = blocked_token_ids or set()
         effective_window = min(context_window, model.max_length)
+        tracked_stop_sequences = [sequence for sequence in (stop_sequences or []) if sequence]
 
         for _ in range(max_new_tokens):
             window = generated[-effective_window:]
             x = torch.tensor([window], dtype=torch.long, device=self.device)
             logits = model(x)[:, -1, :].float()
-            logits = logits / max(temperature, 1e-5)
+
+            if blocked_ids:
+                blocked_index = torch.tensor(sorted(blocked_ids), dtype=torch.long, device=self.device)
+                logits.index_fill_(1, blocked_index, float("-inf"))
+
+            if repetition_penalty > 1.0:
+                for token_id in set(generated):
+                    token_logit = logits[:, token_id]
+                    logits[:, token_id] = torch.where(
+                        token_logit < 0,
+                        token_logit * repetition_penalty,
+                        token_logit / repetition_penalty,
+                    )
+
+            if temperature <= 1e-5:
+                next_token = int(torch.argmax(logits, dim=-1).item())
+                generated.append(next_token)
+                if next_token in stop_ids:
+                    break
+
+                completion_ids = generated[len(token_ids) :]
+                matched_sequence = next(
+                    (
+                        sequence
+                        for sequence in tracked_stop_sequences
+                        if len(completion_ids) >= len(sequence) and completion_ids[-len(sequence) :] == sequence
+                    ),
+                    None,
+                )
+                if matched_sequence is not None:
+                    del generated[-len(matched_sequence) :]
+                    break
+                continue
+
+            logits = logits / temperature
 
             if top_k > 0:
-                topk_vals, _ = torch.topk(logits, top_k)
+                k = min(top_k, logits.shape[-1])
+                topk_vals, _ = torch.topk(logits, k)
                 min_val = topk_vals[:, -1].unsqueeze(-1)
                 logits = logits.masked_fill(logits < min_val, float("-inf"))
+
+            if 0.0 < top_p < 1.0:
+                sorted_logits, sorted_indices = torch.sort(logits, descending=True, dim=-1)
+                sorted_probs = F.softmax(sorted_logits, dim=-1)
+                cumulative_probs = torch.cumsum(sorted_probs, dim=-1)
+                sorted_mask = cumulative_probs > top_p
+                sorted_mask[..., 1:] = sorted_mask[..., :-1].clone()
+                sorted_mask[..., 0] = False
+                removal_mask = torch.zeros_like(logits, dtype=torch.bool)
+                removal_mask.scatter_(1, sorted_indices, sorted_mask)
+                logits = logits.masked_fill(removal_mask, float("-inf"))
 
             probs = F.softmax(logits, dim=-1)
             next_tok = torch.multinomial(probs, num_samples=1)
@@ -254,6 +305,19 @@ class LocalModelRuntime:
             generated.append(next_token)
 
             if next_token in stop_ids:
+                break
+
+            completion_ids = generated[len(token_ids) :]
+            matched_sequence = next(
+                (
+                    sequence
+                    for sequence in tracked_stop_sequences
+                    if len(completion_ids) >= len(sequence) and completion_ids[-len(sequence) :] == sequence
+                ),
+                None,
+            )
+            if matched_sequence is not None:
+                del generated[-len(matched_sequence) :]
                 break
 
         return generated

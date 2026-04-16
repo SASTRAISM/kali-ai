@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     )
     model_path: Path = Field(default=BACKEND_DIR / "saras_merged_final (1).pt", alias="MODEL_PATH")
     tokenizer_path: Path = Field(default=BACKEND_DIR / "unified_tokenizer.json", alias="TOKENIZER_PATH")
+    generation_max_new_tokens: int = Field(default=48, alias="GENERATION_MAX_NEW_TOKENS")
+    generation_temperature: float = Field(default=0.2, alias="GENERATION_TEMPERATURE")
+    generation_top_k: int = Field(default=20, alias="GENERATION_TOP_K")
+    generation_top_p: float = Field(default=0.85, alias="GENERATION_TOP_P")
+    generation_repetition_penalty: float = Field(default=1.15, alias="GENERATION_REPETITION_PENALTY")
+    generation_context_window: int = Field(default=512, alias="GENERATION_CONTEXT_WINDOW")
 
     @field_validator("frontend_origins", mode="before")
     @classmethod
