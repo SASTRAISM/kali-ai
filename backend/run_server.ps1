@@ -1,7 +1,7 @@
-# Activate virtual environment and run uvicorn using .env values if present
+# Activate virtual environment and run the Express backend.
 if (Test-Path .venv\Scripts\Activate.ps1) {
     & .venv\Scripts\Activate.ps1
 }
 $env:BACKEND_HOST = "0.0.0.0"
 $env:BACKEND_PORT = "8000"
-python -m uvicorn main:app --host $env:BACKEND_HOST --port $env:BACKEND_PORT
+node server.js

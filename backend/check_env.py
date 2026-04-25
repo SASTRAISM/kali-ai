@@ -54,7 +54,7 @@ def main() -> int:
 
     print('\nTo run the server:')
     print('  .venv\\Scripts\\Activate.ps1  # (PowerShell)')
-    print("  .\\run_server.ps1")
+    print("  node server.js")
     return 0
 
 

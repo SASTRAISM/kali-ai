@@ -1,22 +1,31 @@
 # Backend
 
-This folder contains the FastAPI server that loads the local checkpoint and serves the frontend.
+This folder now contains an Express server that serves the frontend API and a persistent Python worker that loads the local checkpoint runtime.
 
 ## What it does
 
-- loads `saras_merged_final (1).pt`
-- loads `unified_tokenizer.json`
-- exposes API routes for the frontend
-- runs text generation for the chat page
+- runs a Node/Express API on port `8000` by default
+- keeps the Python tokenizer/model runtime behind a long-lived worker process
+- exposes the same frontend routes as before
+- loads `saras_merged_final (1).pt` and `unified_tokenizer.json` from this folder
 
 ## Start the backend
+
+Install the Node dependency at the repo root once:
+
+```powershell
+cd ..
+npm install
+```
+
+Then prepare the Python environment for the model worker:
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+node server.js
 ```
 
 Or use the helper script:
@@ -57,4 +66,4 @@ If the frontend cannot reach the API, confirm the backend responds at `http://12
 
 ## Current limitation
 
-The checkpoint is generating locally, but response quality may still be rough because the model may need prompt-format or decoding tuning.
+The checkpoint is still generating locally through Python, so response quality and throughput remain tied to the current model and decoding setup.

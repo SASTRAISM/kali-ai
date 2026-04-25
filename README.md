@@ -1,19 +1,26 @@
 # KALI AI Web
 
-This repo contains a React frontend and a FastAPI backend for the local model.
+This repo contains the KALI frontend plus a local backend for running the bundled PyTorch checkpoint.
 
-## Project structure
+## Architecture
 
 - `src/`: React + Vite frontend
-- `backend/`: FastAPI backend, model runtime, and deployment helpers
-- `backend/saras_merged_final (1).pt`: local model checkpoint
+- `backend/server.js`: Express API server
+- `backend/model_worker.py`: Python worker that loads the local model and tokenizer
+- `backend/app/`: Python runtime for chat, checkpoint inspection, tokenization, and generation
+- `backend/saras_merged_final (1).pt`: local PyTorch checkpoint
 - `backend/unified_tokenizer.json`: tokenizer used by the checkpoint
+
+The backend is hybrid on purpose:
+- Node/Express handles HTTP and CORS
+- Python handles the PyTorch checkpoint and tokenizer runtime
 
 ## Requirements
 
 - Node.js
 - Python 3.11+
-- Enough RAM for the 1.5 GB PyTorch checkpoint
+- Enough RAM for the `1.5+ GB` checkpoint
+- CUDA-capable GPU recommended if you want faster generation
 
 ## Frontend setup
 
@@ -24,18 +31,30 @@ npm install
 npm run dev
 ```
 
-
+The frontend uses `VITE_API_URL` when provided. Otherwise it falls back to the configured default API URL in the client code.
 
 ## Backend setup
 
-Start the FastAPI server on the machine that hosts the model:
+Install the backend Python environment on the machine that hosts the model:
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+python -m pip install -r requirements.txt
+```
+
+Then start the Express backend:
+
+```powershell
+cd ..
+npm run backend
+```
+
+Or from inside `backend/`:
+
+```powershell
+node server.js
 ```
 
 Or use the helper:
@@ -45,10 +64,37 @@ cd backend
 .\run_server.ps1
 ```
 
-Quick checks:
+## Quick checks
+
+After startup, confirm the backend responds:
 
 - `http://127.0.0.1:8000/health`
 - `http://127.0.0.1:8000/api/model/summary`
+
+Available routes:
+
+- `GET /health`
+- `GET /api/model/summary`
+- `POST /api/tokenize`
+- `POST /api/chat`
+
+## Environment
+
+Set allowed frontend origins in `backend/.env` when you need local and deployed clients:
+
+```env
+FRONTEND_ORIGINS=http://localhost:5173,https://your-frontend-domain.example
+```
+
+If needed, you can also override:
+
+```env
+BACKEND_HOST=127.0.0.1
+BACKEND_PORT=8000
+PYTHON_EXECUTABLE=path\to\python.exe
+MODEL_PATH=backend\saras_merged_final (1).pt
+TOKENIZER_PATH=backend\unified_tokenizer.json
+```
 
 ## Cloudflare tunnel deployment
 
@@ -56,22 +102,15 @@ Keep the backend local to the server PC and expose it through Cloudflare Tunnel.
 
 - `https://kauverylabs.jetsonsastra.xyz`
 
-Cloudflare-specific setup notes and example files live in [backend/REMOTE_CLIENT_README.md](/c:/landing_model/backend/REMOTE_CLIENT_README.md) and [backend/cloudflared-config.example.yml](/c:/landing_model/backend/cloudflared-config.example.yml).
-
-## Backend CORS
-
-Use `FRONTEND_ORIGINS` in `backend/.env` as a comma-separated list when you need both localhost development and a deployed frontend origin:
-
-```env
-FRONTEND_ORIGINS=http://localhost:5173,https://your-frontend-domain.example
-```
+Cloudflare-specific setup notes live in [backend/REMOTE_CLIENT_README.md](/d:/landing_site/kali-ai/backend/REMOTE_CLIENT_README.md), and the example tunnel config is [backend/cloudflared-config.example.yml](/d:/landing_site/kali-ai/backend/cloudflared-config.example.yml).
 
 ## Common issues
 
 If chat requests fail:
 
-- Confirm the backend is healthy at `http://127.0.0.1:8000/health` on the server machine.
-- Confirm the Cloudflare Tunnel is running and mapped to `kauverylabs.jetsonsastra.xyz`.
-- Confirm the frontend is pointing to the expected API origin in `.env.local`.
+- Confirm the backend is healthy at `http://127.0.0.1:8000/health`.
+- Confirm the Python worker can import `torch` and `tokenizers` in `backend/.venv`.
+- Confirm the checkpoint and tokenizer files exist in `backend/` or that your env paths are correct.
+- Confirm the frontend is pointing to the expected API origin.
 
-If the model is slow, it is likely running on CPU. Large checkpoints can take noticeable time per reply without CUDA.
+If replies are slow, the model is likely running on CPU. Large checkpoints can take noticeable time per reply without CUDA.
