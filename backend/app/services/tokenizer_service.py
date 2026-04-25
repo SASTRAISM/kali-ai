@@ -1,36 +1,34 @@
 from pathlib import Path
 
-from tokenizers import Tokenizer, decoders, pre_tokenizers
+from tokenizers import ByteLevelBPETokenizer
 
 from app.config import settings
 
 
 class TokenizerRuntime:
-    def __init__(self, tokenizer_path: Path) -> None:
-        if not tokenizer_path.exists():
-            raise FileNotFoundError(f"Tokenizer not found at {tokenizer_path}")
+    def __init__(self, vocab_path: Path, merges_path: Path) -> None:
+        if not vocab_path.exists():
+            raise FileNotFoundError(f"Tokenizer vocab not found at {vocab_path}")
+        if not merges_path.exists():
+            raise FileNotFoundError(f"Tokenizer merges not found at {merges_path}")
 
-        self.tokenizer_path = tokenizer_path
-        self.tokenizer = Tokenizer.from_file(str(tokenizer_path))
-        self._restore_byte_level_runtime()
-        self.pad_id = self.tokenizer.token_to_id("<pad>")
-        self.bos_id = self.tokenizer.token_to_id("<s>")
-        self.eos_id = self.tokenizer.token_to_id("</s>")
-        self.unk_id = self.tokenizer.token_to_id("<unk>")
-
-    def _restore_byte_level_runtime(self) -> None:
-        vocab = self.tokenizer.get_vocab()
-        uses_byte_level_tokens = any(token.startswith("\u0120") or token.startswith("\u010a") for token in vocab)
-        if not uses_byte_level_tokens:
-            return
-
-        # This tokenizer JSON contains byte-level GPT-style tokens, but on this machine
-        # it is missing the runtime components that preserve spaces and decode clean text.
-        self.tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False, use_regex=True)
-        self.tokenizer.decoder = decoders.ByteLevel()
+        self.vocab_path = vocab_path
+        self.merges_path = merges_path
+        self.tokenizer = ByteLevelBPETokenizer(str(vocab_path), str(merges_path))
+        self.eos_token = "<|endoftext|>"
+        self.pad_id = None
+        self.bos_id = self.tokenizer.token_to_id(self.eos_token)
+        self.eos_id = self.tokenizer.token_to_id(self.eos_token)
+        self.unk_id = None
 
     def encode(self, text: str):
         return self.tokenizer.encode(text)
 
+    def decode(self, token_ids: list[int], *, skip_special_tokens: bool = False) -> str:
+        try:
+            return self.tokenizer.decode(token_ids, skip_special_tokens=skip_special_tokens)
+        except TypeError:
+            return self.tokenizer.decode(token_ids)
 
-tokenizer_runtime = TokenizerRuntime(settings.tokenizer_path)
+
+tokenizer_runtime = TokenizerRuntime(settings.vocab_path, settings.merges_path)

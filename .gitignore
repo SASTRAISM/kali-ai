@@ -44,3 +44,21 @@ backend/app/services/__pycache__/
 # Model & tokenizer (large files)
 backend/saras_merged_final (1).pt
 backend/unified_tokenizer.json
+backend/filesfm/__init__.py
+backend/filesfm/chatbot.py
+backend/filesfm/ft_ckpt.pt
+backend/filesfm/merges.txt
+backend/filesfm/model.py
+backend/filesfm/vocab.json
+backend/app/services/__pycache__/chat_service.cpython-311.pyc
+backend/app/services/__pycache__/checkpoint_service.cpython-311.pyc
+backend/app/services/__pycache__/model_runtime.cpython-311.pyc
+backend/app/services/__pycache__/tokenizer_service.cpython-311.pyc
+backend/app/services/__pycache__/chat_service.cpython-311.pyc
+backend/app/services/__pycache__/checkpoint_service.cpython-311.pyc
+backend/app/services/__pycache__/model_runtime.cpython-311.pyc
+backend/app/services/__pycache__/tokenizer_service.cpython-311.pyc
+backend/app/services/__pycache__/chat_service.cpython-311.pyc
+backend/app/services/__pycache__/checkpoint_service.cpython-311.pyc
+backend/app/services/__pycache__/model_runtime.cpython-311.pyc
+backend/app/services/__pycache__/tokenizer_service.cpython-311.pyc

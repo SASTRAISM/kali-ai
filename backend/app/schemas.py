@@ -1,26 +1,53 @@
-from pydantic import BaseModel, Field
+from __future__ import annotations
+
+from dataclasses import dataclass, field
 
 
-class ChatMessage(BaseModel):
-    role: str = Field(pattern="^(system|user|assistant)$")
-    content: str = Field(min_length=1)
+VALID_ROLES = {"system", "user", "assistant"}
 
 
-class ChatRequest(BaseModel):
-    message: str = Field(min_length=1)
-    history: list[ChatMessage] = Field(default_factory=list)
+@dataclass(slots=True)
+class ChatMessage:
+    role: str
+    content: str
+
+    def __post_init__(self) -> None:
+        if self.role not in VALID_ROLES:
+            raise ValueError("role must be one of: system, user, assistant")
+        if not isinstance(self.content, str) or not self.content.strip():
+            raise ValueError("content must be a non-empty string")
+        self.content = self.content.strip()
 
 
-class ChatResponse(BaseModel):
+@dataclass(slots=True)
+class ChatRequest:
+    message: str
+    history: list[ChatMessage] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.message, str) or not self.message.strip():
+            raise ValueError("message must be a non-empty string")
+        self.message = self.message.strip()
+
+
+@dataclass(slots=True)
+class ChatResponse:
     reply: str
     model_ready: bool
 
 
-class TokenizeRequest(BaseModel):
-    text: str = Field(min_length=1)
+@dataclass(slots=True)
+class TokenizeRequest:
+    text: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.text, str) or not self.text.strip():
+            raise ValueError("text must be a non-empty string")
+        self.text = self.text.strip()
 
 
-class TokenizeResponse(BaseModel):
+@dataclass(slots=True)
+class TokenizeResponse:
     ids: list[int]
     tokens: list[str]
     token_count: int

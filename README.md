@@ -1,6 +1,6 @@
 # KALI AI Web
 
-This repo contains the KALI frontend plus a local backend for running the bundled PyTorch checkpoint.
+This repo contains the KALI frontend plus a local backend for running the current `filesfm` PyTorch checkpoint.
 
 ## Architecture
 
@@ -8,8 +8,9 @@ This repo contains the KALI frontend plus a local backend for running the bundle
 - `backend/server.js`: Express API server
 - `backend/model_worker.py`: Python worker that loads the local model and tokenizer
 - `backend/app/`: Python runtime for chat, checkpoint inspection, tokenization, and generation
-- `backend/saras_merged_final (1).pt`: local PyTorch checkpoint
-- `backend/unified_tokenizer.json`: tokenizer used by the checkpoint
+- `backend/filesfm/ft_ckpt.pt`: local PyTorch checkpoint
+- `backend/filesfm/model.py`: GPT/MoE model definition used by the checkpoint
+- `backend/filesfm/vocab.json` and `backend/filesfm/merges.txt`: tokenizer files used by the checkpoint
 
 The backend is hybrid on purpose:
 - Node/Express handles HTTP and CORS
@@ -21,6 +22,7 @@ The backend is hybrid on purpose:
 - Python 3.11+
 - Enough RAM for the `1.5+ GB` checkpoint
 - CUDA-capable GPU recommended if you want faster generation
+- CUDA is used automatically when available
 
 ## Frontend setup
 
@@ -92,8 +94,13 @@ If needed, you can also override:
 BACKEND_HOST=127.0.0.1
 BACKEND_PORT=8000
 PYTHON_EXECUTABLE=path\to\python.exe
-MODEL_PATH=backend\saras_merged_final (1).pt
-TOKENIZER_PATH=backend\unified_tokenizer.json
+MODEL_PATH=backend\filesfm\ft_ckpt.pt
+VOCAB_PATH=backend\filesfm\vocab.json
+MERGES_PATH=backend\filesfm\merges.txt
+GENERATION_MAX_NEW_TOKENS=300
+GENERATION_TEMPERATURE=0.7
+GENERATION_TOP_K=40
+GENERATION_REPETITION_PENALTY=1.3
 ```
 
 ## Cloudflare tunnel deployment
@@ -110,7 +117,7 @@ If chat requests fail:
 
 - Confirm the backend is healthy at `http://127.0.0.1:8000/health`.
 - Confirm the Python worker can import `torch` and `tokenizers` in `backend/.venv`.
-- Confirm the checkpoint and tokenizer files exist in `backend/` or that your env paths are correct.
+- Confirm the checkpoint and tokenizer files exist in `backend/filesfm/` or that your env paths are correct.
 - Confirm the frontend is pointing to the expected API origin.
 
 If replies are slow, the model is likely running on CPU. Large checkpoints can take noticeable time per reply without CUDA.

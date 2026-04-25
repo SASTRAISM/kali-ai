@@ -13,14 +13,17 @@ from app.config import settings
 class CheckpointSummary:
     path: str
     vocab_size: int | None
-    hidden_size: int | None
-    layer_count: int
-    expert_layer_count: int
-    expert_count: int
-    prefix_shape: list[int] | None
-    embedding_shape: list[int] | None
-    head_shape: list[int] | None
-    sample_keys: list[str]
+    block_size: int | None
+    n_layer: int | None
+    n_head: int | None
+    n_embd: int | None
+    dropout: float | None
+    bias: bool | None
+    use_moe: bool | None
+    num_experts: int | None
+    num_experts_per_tok: int | None
+    model_key_count: int
+    sample_model_keys: list[str]
 
 
 class CheckpointInspector:
@@ -41,47 +44,29 @@ class CheckpointInspector:
     def summary(self) -> dict[str, Any]:
         if self._summary is None:
             checkpoint = self._load_raw_checkpoint()
-            state = checkpoint.get("model_state_dict") if isinstance(checkpoint.get("model_state_dict"), dict) else checkpoint
-
-            if not isinstance(state, dict):
-                raise TypeError("Checkpoint does not contain a readable state dict.")
-
-            layer_prefix = "blocks." if any(key.startswith("blocks.") for key in state) else "layers."
-            expert_marker = ".moe.experts." if layer_prefix == "blocks." else ".ffn.experts."
-            router_suffix = "moe.gate.weight" if layer_prefix == "blocks." else "ffn.router.weight"
-
-            layer_indexes = {
-                int(key.split(".")[1])
-                for key in state
-                if key.startswith(layer_prefix) and len(key.split(".")) > 2
-            }
-            expert_layer_indexes = {
-                int(key.split(".")[1]) for key in state if expert_marker in key and key.startswith(layer_prefix)
-            }
-
-            router_key = next((key for key in state if key.endswith(router_suffix)), None)
-            router_weight = state.get(router_key) if router_key else None
-            expert_count = int(router_weight.shape[0]) if router_weight is not None else 0
-
-            prefix_tensor = state.get("prefix") or state.get("pos_emb.weight")
-            embed_tensor = state.get("embed.weight") or state.get("token_emb.weight")
-            head_tensor = state.get("head.weight") or state.get("lm_head.weight")
-
-            hidden_size = None
-            if embed_tensor is not None and hasattr(embed_tensor, "shape") and len(embed_tensor.shape) > 1:
-                hidden_size = int(embed_tensor.shape[1])
+            model_args = checkpoint.get("model_args")
+            model_state = checkpoint.get("model")
+            if not isinstance(model_args, dict):
+                raise TypeError("Checkpoint does not contain model_args.")
+            if not isinstance(model_state, dict):
+                raise TypeError("Checkpoint does not contain a readable model state dict.")
 
             self._summary = CheckpointSummary(
                 path=str(self.checkpoint_path),
-                vocab_size=checkpoint.get("vocab_size") or (int(embed_tensor.shape[0]) if embed_tensor is not None else None),
-                hidden_size=hidden_size,
-                layer_count=len(layer_indexes),
-                expert_layer_count=len(expert_layer_indexes),
-                expert_count=expert_count,
-                prefix_shape=list(prefix_tensor.shape) if prefix_tensor is not None else None,
-                embedding_shape=list(embed_tensor.shape) if embed_tensor is not None else None,
-                head_shape=list(head_tensor.shape) if head_tensor is not None else None,
-                sample_keys=list(state.keys())[:12],
+                vocab_size=int(model_args["vocab_size"]) if "vocab_size" in model_args else None,
+                block_size=int(model_args["block_size"]) if "block_size" in model_args else None,
+                n_layer=int(model_args["n_layer"]) if "n_layer" in model_args else None,
+                n_head=int(model_args["n_head"]) if "n_head" in model_args else None,
+                n_embd=int(model_args["n_embd"]) if "n_embd" in model_args else None,
+                dropout=float(model_args["dropout"]) if "dropout" in model_args else None,
+                bias=bool(model_args["bias"]) if "bias" in model_args else None,
+                use_moe=bool(model_args["use_moe"]) if "use_moe" in model_args else None,
+                num_experts=int(model_args["num_experts"]) if "num_experts" in model_args else None,
+                num_experts_per_tok=int(model_args["num_experts_per_tok"])
+                if "num_experts_per_tok" in model_args
+                else None,
+                model_key_count=len(model_state),
+                sample_model_keys=list(model_state.keys())[:12],
             )
 
         return asdict(self._summary)

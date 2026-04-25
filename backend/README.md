@@ -1,13 +1,13 @@
 # Backend
 
-This folder now contains an Express server that serves the frontend API and a persistent Python worker that loads the local checkpoint runtime.
+This folder contains an Express server and a persistent Python worker that load the current `filesfm` checkpoint runtime.
 
 ## What it does
 
 - runs a Node/Express API on port `8000` by default
 - keeps the Python tokenizer/model runtime behind a long-lived worker process
 - exposes the same frontend routes as before
-- loads `saras_merged_final (1).pt` and `unified_tokenizer.json` from this folder
+- loads `filesfm/ft_ckpt.pt`, `filesfm/vocab.json`, and `filesfm/merges.txt`
 
 ## Start the backend
 
@@ -66,4 +66,4 @@ If the frontend cannot reach the API, confirm the backend responds at `http://12
 
 ## Current limitation
 
-The checkpoint is still generating locally through Python, so response quality and throughput remain tied to the current model and decoding setup.
+The checkpoint still generates locally through Python, so response quality and throughput remain tied to the active GPU and this model's decoding setup.

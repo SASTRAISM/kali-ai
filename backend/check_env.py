@@ -19,8 +19,10 @@ def human_size(n: int) -> str:
 
 def main() -> int:
     base = Path(__file__).resolve().parent
-    model = base / "saras_merged_final (1).pt"
-    tok = base / "unified_tokenizer.json"
+    filesfm = base / "filesfm"
+    model = filesfm / "ft_ckpt.pt"
+    vocab = filesfm / "vocab.json"
+    merges = filesfm / "merges.txt"
 
     print(f"Backend folder: {base}")
 
@@ -29,10 +31,15 @@ def main() -> int:
     else:
         print("Model: MISSING", model)
 
-    if tok.exists():
-        print("Tokenizer: OK", tok.name, human_size(tok.stat().st_size))
+    if vocab.exists():
+        print("Tokenizer vocab: OK", vocab.name, human_size(vocab.stat().st_size))
     else:
-        print("Tokenizer: MISSING", tok)
+        print("Tokenizer vocab: MISSING", vocab)
+
+    if merges.exists():
+        print("Tokenizer merges: OK", merges.name, human_size(merges.stat().st_size))
+    else:
+        print("Tokenizer merges: MISSING", merges)
 
     try:
         import torch
