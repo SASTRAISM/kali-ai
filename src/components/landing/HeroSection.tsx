@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import TextType from '../ui/TextType'
 import Iridescence from '../ui/Iridescence'
+import logo from '../../assets/logo.png'
 
 const promptDemos = [
   'Summarize this weekly operations update and list the top 3 priorities for leadership.',
@@ -66,6 +67,17 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
 
       <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 pb-16 pt-12 sm:px-5 md:grid-cols-[1.15fr_1fr] md:gap-10 md:px-8 md:pb-24 md:pt-24">
         <div className="relative">
+          <div className="mb-4 flex min-w-0 items-center gap-2">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center text-sm font-semibold text-[#171717] sm:h-12 sm:w-12">
+              <img src={logo} alt="KALI" className="h-full w-full object-contain" />
+            </span>
+            <span className="truncate text-sm font-semibold tracking-wide text-[#171717]">
+              <span className="bg-gradient-to-tr">
+                KALI <span className="bg-gradient-to-tr from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-transparent">AI</span>
+              </span>
+            </span>
+          </div>
+
           <p className="inline-flex rounded-full border border-[#E5E5E5] bg-white/75 px-3 py-1 text-[11px] font-medium text-[#404040] sm:text-xs">
             Powered by SARADHI AI (TARA)
           </p>
