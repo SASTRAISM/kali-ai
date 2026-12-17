@@ -66,6 +66,29 @@ export const products: Product[] = [
       { label: 'Edge hosted', detail: 'Runs on a Raspberry Pi 5, reachable securely online' },
     ],
   },
+  {
+    slug: 'nirvana',
+    name: 'NIRVANA',
+    title: 'NIRVANA: Autonomous Firefighting Robot',
+    tagline: 'An autonomous rover that explores indoors, locates a fire and plans a safe route to it.',
+    category: 'Robotics',
+    previewVideo: media('products/nirvana/nirvana-preview.mp4'),
+    fullVideo: media('products/nirvana/nirvana-full.mp4'),
+    poster: media('products/nirvana/nirvana-poster.jpg'),
+    summary: [
+      'NIRVANA is a firefighting robot prototype built to go where it is unsafe to send people first. It explores an indoor space on its own, works out where a fire is and moves toward it so suppression can begin sooner.',
+      'The rover reads LiDAR, thermal, gas, ultrasonic and wheel odometry together and fuses them with an Extended Information Filter, so one noisy sensor does not throw off its picture of the room. LiDAR frontier exploration and RRT* path planning take it through unfamiliar layouts, and a PPO reinforcement learning policy decides how to respond as conditions change.',
+      'The policy is trained with a curriculum inside a MuJoCo physics simulation that generates new indoor layouts for every run. Operators follow along on a live web console with telemetry and a 3D view, can give voice commands, and can look back through a log of every fire event and past run.',
+      'NIRVANA is a research prototype. Its navigation and decision making are developed and tested in simulation, and it is not a certified firefighting system.',
+    ],
+    highlights: [
+      { label: 'Sensor fusion', detail: 'LiDAR, thermal, gas, ultrasonic and odometry fused with an EIF' },
+      { label: 'Navigation', detail: 'Frontier exploration and RRT* planning through unknown rooms' },
+      { label: 'Decision making', detail: 'PPO policy trained with curriculum learning' },
+      { label: 'Simulation', detail: 'MuJoCo world with procedurally generated indoor layouts' },
+      { label: 'Operator console', detail: 'Live telemetry, 3D view, voice commands and run history' },
+    ],
+  },
 ]
 
 export function getProduct(slug: string) {
