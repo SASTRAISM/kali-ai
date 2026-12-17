@@ -89,6 +89,29 @@ export const products: Product[] = [
       { label: 'Operator console', detail: 'Live telemetry, 3D view, voice commands and run history' },
     ],
   },
+  {
+    slug: 'staircase-robot',
+    name: 'Stair-Climbing Rover',
+    title: 'Stair-Climbing Rover: Physical AI for Uneven Ground',
+    tagline: 'A multi-wheeled edge AI robot built to climb steps where ordinary rovers stop.',
+    category: 'Physical AI',
+    previewVideo: media('products/staircase-robot/staircase-preview.mp4'),
+    fullVideo: media('products/staircase-robot/staircase-full.mp4'),
+    poster: media('products/staircase-robot/staircase-poster.jpg'),
+    summary: [
+      'Most mobile robots are built for flat floors. The Stair-Climbing Rover is a prototype that takes on steps and uneven ground, and in the demo it climbs a lab-scale staircase on its multi-wheeled chassis.',
+      'All of its intelligence runs on board. A Raspberry Pi paired with a Hailo AI accelerator handles perception and inference on the robot itself, with no cloud connection needed. The project brings together staircase perception, adaptive locomotion across changes in height, and motor control driven by AI decision making, drawing on reinforcement learning and language models.',
+      'The aim is mobility for places that are hard to reach, such as search and rescue, industrial inspection, disaster response and autonomous movement through unstructured spaces.',
+      'This is a research prototype. The demo shows the climbing capability, and its autonomous staircase detection and control are still being validated.',
+    ],
+    highlights: [
+      { label: 'Edge AI', detail: 'On-device inference with Raspberry Pi and Hailo' },
+      { label: 'Perception', detail: 'Staircase and terrain detection, in active development' },
+      { label: 'Locomotion', detail: 'Multi-wheeled platform that adapts to step height' },
+      { label: 'Control', detail: 'AI-driven decisions linked directly to motor actuation' },
+      { label: 'Use cases', detail: 'Search and rescue, inspection and disaster response' },
+    ],
+  },
 ]
 
 export function getProduct(slug: string) {
