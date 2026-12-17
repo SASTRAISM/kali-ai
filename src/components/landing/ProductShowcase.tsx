@@ -89,7 +89,12 @@ export function ProductShowcase({ onOpenProduct }: ProductShowcaseProps) {
   const scrollRow = (direction: 1 | -1) => {
     const row = rowRef.current
     if (!row) return
-    row.scrollBy({ left: direction * row.clientWidth * 0.9, behavior: 'smooth' })
+    const firstCard = row.firstElementChild as HTMLElement | null
+    if (!firstCard) return
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+    const step = firstCard.offsetWidth + gap
+    const cardsPerView = Math.max(1, Math.floor((row.clientWidth + gap) / step))
+    row.scrollBy({ left: direction * cardsPerView * step, behavior: 'smooth' })
   }
 
   const showArrows = products.length > 3

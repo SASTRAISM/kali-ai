@@ -112,6 +112,49 @@ export const products: Product[] = [
       { label: 'Use cases', detail: 'Search and rescue, inspection and disaster response' },
     ],
   },
+  {
+    slug: 'chess-arm',
+    name: 'Chess Robot Arm',
+    title: 'Chess Robot Arm: A Robot That Plays You Over the Board',
+    tagline: 'A robotic arm that sits across a real chessboard and plays its moves against a human.',
+    category: 'Robotics',
+    previewVideo: media('products/chess-arm/chess-preview.mp4'),
+    fullVideo: media('products/chess-arm/chess-full.mp4'),
+    poster: media('products/chess-arm/chess-poster.jpg'),
+    summary: [
+      'Chess Robot Arm turns a game against a computer into a game across a physical board. You make your move by hand, the robot works out its reply and its arm reaches over, picks up the right piece and sets it down on the target square.',
+      'An overhead camera watches the board from above, and the laptop beside it mirrors the game on a digital board next to the live camera view. That link between what the camera sees and where the arm moves is what lets the robot keep up with a real game, move after move.',
+      'It is a hands-on showcase of perception, planning and precise pick and place working together, and an approachable way to show how a robot can share a task with a person at the same table.',
+    ],
+    highlights: [
+      { label: 'Physical play', detail: 'Picks and places pieces on a real board' },
+      { label: 'Vision', detail: 'Overhead camera keeps track of the board' },
+      { label: 'Digital board', detail: 'Game mirrored on screen beside the camera feed' },
+      { label: 'Human and robot', detail: 'Plays turn by turn against a person at the table' },
+    ],
+  },
+  {
+    slug: 'surface-cleaner',
+    name: 'Autonomous Surface Cleaner',
+    title: 'Autonomous Surface Cleaner: A Robot Arm That Learns to Wipe',
+    tagline: 'A 5-DOF arm that spots debris on a surface and sweeps it clear on its own.',
+    category: 'Robotics',
+    previewVideo: media('products/surface-cleaner/cleaner-preview.mp4'),
+    fullVideo: media('products/surface-cleaner/cleaner-full.mp4'),
+    poster: media('products/surface-cleaner/cleaner-poster.jpg'),
+    summary: [
+      'Autonomous Surface Cleaner is a SO-ARM101 robotic arm fitted with a wiper blade. A camera looks at the work surface, a CNN picks out where the debris is, and the arm sweeps it off to the side, pass after pass, until the area is clear.',
+      'How to wipe is not hard-coded. The arm is driven by a deep reinforcement learning policy trained with Soft Actor-Critic, which learns which strokes clear the target area best. A live dashboard shows the camera feed with detections, the joint angles of all five joints, learning curves and an event log, and it also carries a local language model assistant through Ollama.',
+      'The same approach can carry over to wiping benches, tables and work surfaces in labs, kitchens and light industry.',
+    ],
+    highlights: [
+      { label: 'Perception', detail: 'CNN detects debris from the camera feed' },
+      { label: 'Learned control', detail: 'SAC deep reinforcement learning policy' },
+      { label: 'Hardware', detail: 'SO-ARM101 5-DOF arm with a wiper end effector' },
+      { label: 'Dashboard', detail: 'Live joints, learning curves and event stream' },
+      { label: 'Local AI', detail: 'Ollama-based assistant running on site' },
+    ],
+  },
 ]
 
 export function getProduct(slug: string) {
