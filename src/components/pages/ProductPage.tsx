@@ -63,14 +63,22 @@ export function ProductPage({ product, onBack, onGetStarted }: ProductPageProps)
 
               <div className="order-first md:order-none md:sticky md:top-24 md:self-start">
                 <div className="rounded-2xl border border-[#E5E5E5] bg-white/90 p-3 shadow-[0_12px_40px_rgba(23,23,23,0.06)] sm:p-4">
-                  <video
-                    src={product.fullVideo}
-                    poster={product.poster}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="aspect-video w-full rounded-xl bg-[#171717] object-contain"
-                  />
+                  {product.fullVideo ? (
+                    <video
+                      src={product.fullVideo}
+                      poster={product.poster}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="aspect-video w-full rounded-xl bg-[#171717] object-contain"
+                    />
+                  ) : (
+                    <img
+                      src={product.poster}
+                      alt={product.name}
+                      className="aspect-video w-full rounded-xl bg-[#171717] object-cover"
+                    />
+                  )}
                 </div>
 
                 <ul className="mt-5 grid gap-3 sm:grid-cols-2">

@@ -7,8 +7,8 @@ export type Product = {
   category: string
   /** Short muted clip that plays when a card is hovered */
   previewVideo: string
-  /** Full walkthrough shown on the product page */
-  fullVideo: string
+  /** Full walkthrough shown on the product page (the poster is shown if there is none) */
+  fullVideo?: string
   poster: string
   summary: string[]
   highlights: { label: string; detail: string }[]
@@ -42,6 +42,27 @@ export const products: Product[] = [
       { label: 'Speed control', detail: 'Adaptive feasible-speed estimator sets safe limits' },
       { label: 'Explainable', detail: 'Plain-language mission reports and a chat interface' },
       { label: 'Scenario builder', detail: 'Describe traffic by text or voice and run it in CARLA' },
+    ],
+  },
+  {
+    slug: 'madaivirundhu',
+    name: 'MadaiVirundhu',
+    title: 'MadaiVirundhu: AI Kitchen Companion',
+    tagline: 'Snap a dish and cook it step by step, with recipes read aloud and an AI chef on hand.',
+    category: 'Culinary AI',
+    previewVideo: media('products/madaivirundhu/madaivirundhu-preview.mp4'),
+    poster: media('products/madaivirundhu/madaivirundhu-poster.jpg'),
+    externalUrl: 'https://madaivirundhu.kauverylabs.ai/',
+    summary: [
+      'MadaiVirundhu is a cooking assistant that runs on a small edge device and opens in any browser. Point a camera at a dish or upload a photo, and it recognises the dish, scales the recipe to the number of people you are cooking for and walks you through it one step at a time, with a timer on each step.',
+      'Your hands stay free, because every step can be read aloud. Questions along the way, like a substitute for butter or why the dough needs a cold rest, go to a chef assistant that answers from a checked recipe and cooking knowledge base, not from guesswork.',
+      'It also carries an in-house language model built for South Indian cooking, trained from scratch by the team and running on the device itself.',
+    ],
+    highlights: [
+      { label: 'Dish recognition', detail: 'Identifies 25 dishes from a live photo or upload' },
+      { label: 'Guided cooking', detail: 'Scaled ingredients, step timers and spoken steps' },
+      { label: 'Chef assistant', detail: 'Answers grounded in a curated cooking knowledge base' },
+      { label: 'Edge hosted', detail: 'Runs on a Raspberry Pi 5, reachable securely online' },
     ],
   },
 ]
