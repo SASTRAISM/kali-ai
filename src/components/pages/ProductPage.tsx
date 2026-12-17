@@ -55,7 +55,7 @@ export function ProductPage({ product, onBack, onGetStarted }: ProductPageProps)
                     rel="noreferrer"
                     className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#171717] px-6 py-3 text-sm font-medium text-[#FAFAFA] transition-colors duration-300 ease-in-out hover:bg-[#FACC15] hover:text-[#171717]"
                   >
-                    Open {product.name}
+                    View product
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 )}

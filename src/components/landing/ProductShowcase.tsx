@@ -59,25 +59,24 @@ function ProductCard({ product, onOpenProduct }: { product: Product; onOpenProdu
       <p className="mt-4 line-clamp-2 min-h-12 text-sm leading-6 text-[#525252]">{product.tagline}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        {isExternal ? (
+        <button
+          type="button"
+          onClick={() => onOpenProduct(product.slug)}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] transition-colors duration-300 ease-in-out hover:bg-[#FACC15] hover:text-[#171717]"
+        >
+          <Info className="h-4 w-4" />
+          More info
+        </button>
+        {isExternal && (
           <a
             href={product.externalUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] transition-colors duration-300 ease-in-out hover:bg-[#FACC15] hover:text-[#171717]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D4D4D4] bg-white/80 px-5 py-2.5 text-sm font-medium text-[#404040] transition-all duration-300 hover:border-[#FACC15] hover:bg-[#FEF3C7] hover:text-[#171717]"
           >
-            Open product
+            View product
             <ExternalLink className="h-4 w-4" />
           </a>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onOpenProduct(product.slug)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] transition-colors duration-300 ease-in-out hover:bg-[#FACC15] hover:text-[#171717]"
-          >
-            <Info className="h-4 w-4" />
-            More info
-          </button>
         )}
       </div>
     </article>

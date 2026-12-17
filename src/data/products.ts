@@ -13,8 +13,8 @@ export type Product = {
   summary: string[]
   highlights: { label: string; detail: string }[]
   /**
-   * If the product already lives on its own subdomain, set this and the card
-   * opens that site directly instead of the product page here.
+   * If the product already lives on its own subdomain, set this. The card and
+   * the product page then show a "View product" button that opens it.
    */
   externalUrl?: string
 }
@@ -51,6 +51,7 @@ export const products: Product[] = [
     tagline: 'Snap a dish and cook it step by step, with recipes read aloud and an AI chef on hand.',
     category: 'Culinary AI',
     previewVideo: media('products/madaivirundhu/madaivirundhu-preview.mp4'),
+    fullVideo: media('products/madaivirundhu/madaivirundhu-full.mp4'),
     poster: media('products/madaivirundhu/madaivirundhu-poster.jpg'),
     externalUrl: 'https://madaivirundhu.kauverylabs.ai/',
     summary: [
