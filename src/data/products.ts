@@ -1,0 +1,51 @@
+export type Product = {
+  /** Used in the page address: #/products/<slug> */
+  slug: string
+  name: string
+  title: string
+  tagline: string
+  category: string
+  /** Short muted clip that plays when a card is hovered */
+  previewVideo: string
+  /** Full walkthrough shown on the product page */
+  fullVideo: string
+  poster: string
+  summary: string[]
+  highlights: { label: string; detail: string }[]
+  /**
+   * If the product already lives on its own subdomain, set this and the card
+   * opens that site directly instead of the product page here.
+   */
+  externalUrl?: string
+}
+
+const media = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+export const products: Product[] = [
+  {
+    slug: 'atas',
+    name: 'ATAS 2.0',
+    title: 'ATAS 2.0: Autonomous Highway Co-Pilot',
+    tagline: 'Highway driving decisions that are made safely and explained in plain language.',
+    category: 'Autonomous mobility',
+    previewVideo: media('products/atas/atas-preview.mp4'),
+    fullVideo: media('products/atas/atas-full.mp4'),
+    poster: media('products/atas/atas-poster.jpg'),
+    summary: [
+      'ATAS 2.0 is a highway driving assistant that decides when to hold a lane, speed up, brake or change lanes, and then tells you why it did it. It pairs a deep reinforcement learning driver with a generative AI analyst, and it is tested end to end in the CARLA 0.9.16 simulator.',
+      'The driving agent is a PPO model that reads fifteen live signals, including speed, lane position, the distance and relative speed of nearby vehicles, and how dense the traffic is. Every move it proposes is checked by an independent safety layer before it reaches the car, and an adaptive speed estimator keeps the target speed within what the road actually allows.',
+      'Scenarios can be described in everyday words. Type or speak something like "seven cars on the left lane, keep the middle lane clear" and ATAS builds that traffic for you. After each run, the AI analyst turns the recorded data into a readable report covering what the car did, which safety events came up and how the mission went, and you can ask it follow-up questions.',
+    ],
+    highlights: [
+      { label: 'Decision engine', detail: 'PPO agent working from a 15-signal view of the road' },
+      { label: 'Safety first', detail: 'Independent safety layer checks every proposed action' },
+      { label: 'Speed control', detail: 'Adaptive feasible-speed estimator sets safe limits' },
+      { label: 'Explainable', detail: 'Plain-language mission reports and a chat interface' },
+      { label: 'Scenario builder', detail: 'Describe traffic by text or voice and run it in CARLA' },
+    ],
+  },
+]
+
+export function getProduct(slug: string) {
+  return products.find((product) => product.slug === slug)
+}
