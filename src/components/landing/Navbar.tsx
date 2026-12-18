@@ -10,11 +10,11 @@ export function Navbar({ onGetStarted }: NavbarProps) {
       <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-5 md:px-8">
         <a href="#" className="group flex min-w-0 items-center gap-2">
           <span className="inline-flex h-10 w-10 shrink-0 items-center text-sm font-semibold text-[#171717] sm:h-12 sm:w-12">
-            <img src={logo} alt="KALI" className="h-full w-full object-contain" />
+            <img src={logo} alt="Kauvery Labs" className="h-full w-full object-contain" />
           </span>
           <span className="truncate text-sm font-semibold tracking-wide text-[#171717]">
             <span className="bg-gradient-to-tr">
-              KALI <span className="bg-gradient-to-tr from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-transparent">AI</span>
+              KAUVERY<span className="bg-gradient-to-tr from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-transparent">LABS</span>
             </span>
           </span>
         </a>

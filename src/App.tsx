@@ -9,7 +9,10 @@ import { SecuritySection } from './components/landing/SecuritySection'
 import { SiteFooter } from './components/landing/SiteFooter'
 import { TrustStrip } from './components/landing/TrustStrip'
 import { WorkflowSection } from './components/landing/WorkflowSection'
+import { ProductShowcase } from './components/landing/ProductShowcase'
 import { ChatPage } from './components/pages/ChatPage'
+import { ProductPage } from './components/pages/ProductPage'
+import { getProduct } from './data/products'
 import { SignInPage } from './components/pages/SignInPage'
 import {
   clearRedirectSignInPending,
@@ -20,10 +23,17 @@ import {
   type AuthUser,
 } from './firebase'
 
-type Route = '/' | '/sign-in' | '/chat'
+type ProductRoute = `/products/${string}`
+type Route = '/' | '/sign-in' | '/chat' | ProductRoute
+
+const PRODUCT_PREFIX = '/products/'
+
+function isProductRoute(value: string): value is ProductRoute {
+  return value.startsWith(PRODUCT_PREFIX) && Boolean(getProduct(value.slice(PRODUCT_PREFIX.length)))
+}
 
 function isRoute(value: string): value is Route {
-  return value === '/' || value === '/sign-in' || value === '/chat'
+  return value === '/' || value === '/sign-in' || value === '/chat' || isProductRoute(value)
 }
 
 function getRouteFromPath(pathname: string): Route {
@@ -171,6 +181,20 @@ function App() {
     return <SignInPage onBack={() => navigateTo('/')} onSuccess={handleSignInSuccess} />
   }
 
+  if (isProductRoute(route)) {
+    const product = getProduct(route.slice(PRODUCT_PREFIX.length))
+
+    if (product) {
+      return (
+        <ProductPage
+          product={product}
+          onBack={() => navigateTo('/')}
+          onGetStarted={() => navigateTo('/sign-in')}
+        />
+      )
+    }
+  }
+
   if (route === '/chat') {
     return (
       <ChatPage
@@ -189,6 +213,7 @@ function App() {
     <div className="min-h-screen bg-[#FAFAFA] text-[#171717]">
       <Navbar onGetStarted={() => navigateTo('/sign-in')} />
       <main>
+        <ProductShowcase onOpenProduct={(slug) => navigateTo(`/products/${slug}`)} />
         <HeroSection onGetStarted={() => navigateTo('/sign-in')} />
         <TrustStrip />
         <FeatureSection />
