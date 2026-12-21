@@ -19,7 +19,13 @@ export function Navbar({ onGetStarted }: NavbarProps) {
           </span>
         </a>
 
-        <div className="hidden items-center gap-8 text-sm text-[#525252] md:flex">
+        <div className="hidden items-center gap-6 text-sm text-[#525252] md:flex lg:gap-8">
+          <a className="transition hover:text-[#171717]" href="#products">
+            Products
+          </a>
+          <a className="transition hover:text-[#171717]" href="#lab">
+            The Lab
+          </a>
           <a className="transition hover:text-[#171717]" href="#features">
             Features
           </a>

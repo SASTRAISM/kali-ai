@@ -10,6 +10,8 @@ import { SiteFooter } from './components/landing/SiteFooter'
 import { TrustStrip } from './components/landing/TrustStrip'
 import { WorkflowSection } from './components/landing/WorkflowSection'
 import { ProductShowcase } from './components/landing/ProductShowcase'
+import { HighlightsStrip } from './components/landing/HighlightsStrip'
+import { LabSection } from './components/landing/LabSection'
 import { ChatPage } from './components/pages/ChatPage'
 import { ProductPage } from './components/pages/ProductPage'
 import { getProduct } from './data/products'
@@ -214,6 +216,7 @@ function App() {
       <Navbar onGetStarted={() => navigateTo('/sign-in')} />
       <main>
         <ProductShowcase onOpenProduct={(slug) => navigateTo(`/products/${slug}`)} />
+        <HighlightsStrip />
         <HeroSection onGetStarted={() => navigateTo('/sign-in')} />
         <TrustStrip />
         <FeatureSection />
@@ -222,6 +225,7 @@ function App() {
         <MetricsSection />
         <FaqSection />
         <CtaSection onGetStarted={() => navigateTo('/sign-in')} />
+        <LabSection />
       </main>
       <SiteFooter />
     </div>
