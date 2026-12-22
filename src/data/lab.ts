@@ -121,6 +121,7 @@ export const visits: Visit[] = [
     tag: 'Visit',
     names: 'Microchip Technology',
     affiliation: 'Representatives visited Kauvery Labs',
+    photo: lab('microchip-visit.jpg'),
     photoHint: 'Visit photo',
   },
 ]
