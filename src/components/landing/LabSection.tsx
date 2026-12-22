@@ -1,7 +1,7 @@
 import { Award, Globe, HandCoins, Presentation } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { inauguration, interns, milestones, visits, type MilestoneKind } from '../../data/lab'
+import { inauguration, milestones, team, visits, type Member, type MilestoneKind } from '../../data/lab'
 import { formatDate } from '../../lib/formatDate'
 import { DateLabel, Pending, PhotoFrame } from './LabPlaceholders'
 
@@ -22,6 +22,27 @@ const sortedMilestones = milestones
     return a.index - b.index
   })
   .map(({ item }) => item)
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthLabel = (value: string) => {
+  const [year, month] = value.split('-').map(Number)
+  return `${SHORT_MONTHS[month - 1] ?? ''} ${year}`
+}
+const periodLabel = (member: Member) =>
+  member.start ? `${monthLabel(member.start)} to ${member.end ? monthLabel(member.end) : 'present'}` : undefined
+
+/** Current = has a start and either no end yet or an end in this month or later (worked out on the visitor's own date). */
+function splitTeam(members: Member[]) {
+  const now = new Date()
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const current = members.filter((m) => m.start && (!m.end || m.end >= thisMonth))
+  const past = members
+    .map((m, index) => ({ m, index }))
+    .filter(({ m }) => !current.includes(m))
+    .sort((a, b) => (b.m.end ?? '').localeCompare(a.m.end ?? '') || a.index - b.index)
+    .map(({ m }) => m)
+  return { current, past }
+}
 
 const initials = (name: string) =>
   name
@@ -45,6 +66,7 @@ function SectionHeading({ label, title, children }: { label: string; title: stri
 export function LabSection() {
   const [mainPhoto, ...sidePhotos] = inauguration.photos
   const [mainHint, ...sideHints] = inauguration.photoHints
+  const { current, past } = splitTeam(team)
 
   return (
     <div id="lab">
@@ -144,33 +166,50 @@ export function LabSection() {
         </div>
       </section>
 
-      {/* Interns */}
-      <section id="interns" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
-        <SectionHeading label="Interns" title="Interns who have worked at the lab" />
-
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {interns.map((intern) => (
-            <li key={intern.name} className="flex flex-col items-start gap-3 rounded-xl border border-[#E5E5E5] bg-white/90 p-4 sm:flex-row sm:items-center">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FEF3C7] text-sm font-semibold text-[#A16207]">
-                {intern.photo ? <img src={intern.photo} alt={intern.name} className="h-full w-full object-cover" /> : initials(intern.name)}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm leading-5 font-semibold text-[#171717]">{intern.name}</p>
-                {intern.role ? (
-                  <p className="truncate text-xs text-[#525252]">
-                    {intern.role}
-                    {intern.period ? ` · ${intern.period}` : ''}
-                  </p>
-                ) : (
-                  <div className="mt-1">
-                    <Pending>Role to be confirmed</Pending>
-                  </div>
-                )}
-                {intern.project && <p className="truncate text-xs text-[#737373]">{intern.project}</p>}
+      {/* Team */}
+      <section id="team" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
+        <SectionHeading label="Team" title="People who build at the lab" />
+        {[
+          { heading: 'Current team', members: current },
+          { heading: 'Past interns and consultants', members: past },
+        ].map(
+          (group) =>
+            group.members.length > 0 && (
+              <div key={group.heading} className="mt-10">
+                <h3 className="text-sm font-semibold tracking-wide text-[#404040]">{group.heading}</h3>
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {group.members.map((member) => {
+                    const period = periodLabel(member)
+                    return (
+                      <li
+                        key={member.name}
+                        className="flex flex-col items-start gap-3 rounded-xl border border-[#E5E5E5] bg-white/90 p-4 sm:flex-row"
+                      >
+                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FEF3C7] text-sm font-semibold text-[#A16207]">
+                          {member.photo ? (
+                            <img src={member.photo} alt={member.name} className="h-full w-full object-cover" />
+                          ) : (
+                            initials(member.name)
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm leading-5 font-semibold text-[#171717]">{member.name}</p>
+                          <p className="mt-0.5 text-xs leading-5 text-[#525252]">{member.role}</p>
+                          {period ? (
+                            <p className="text-xs leading-5 text-[#737373]">{period}</p>
+                          ) : (
+                            <div className="mt-1">
+                              <Pending>Period to be confirmed</Pending>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
               </div>
-            </li>
-          ))}
-        </ul>
+            ),
+        )}
       </section>
     </div>
   )

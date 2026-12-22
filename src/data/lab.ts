@@ -35,11 +35,13 @@ export type Visit = {
   photoHint: string
 }
 
-export type Intern = {
+export type Member = {
   name: string
-  role?: string
-  project?: string
-  period?: string
+  role: string
+  /** 'YYYY-MM'. Leave out if not known yet. */
+  start?: string
+  /** 'YYYY-MM'. Leave out while the person is still at the lab. */
+  end?: string
   photo?: string
 }
 
@@ -120,19 +122,29 @@ export const visits: Visit[] = [
   },
 ]
 
-export const interns: Intern[] = [
-  { name: 'Susrith Jonnalagadda' },
-  { name: 'Sai Tejeshwar Reddy Tera' },
-  { name: 'Manas Nair' },
-  { name: 'Challagandla Anantha Pavan' },
-  { name: 'Sangam Jayavardhan Reddy' },
-  { name: 'Vasantham Sowmya' },
-  { name: 'Varshini S' },
-  { name: 'Mohita Varshini S' },
-  { name: 'Shabari M' },
-  { name: 'Sakthi S' },
-  { name: 'Nikil PS' },
-  { name: 'Nalla Perumal Aayush C' },
+/*
+ * Everyone who has worked at the lab. The page splits them into "Current team"
+ * (no end date, or an end date in the current month or later) and "Past",
+ * by today's date, so people move across on their own when their period ends.
+ */
+export const team: Member[] = [
+  { name: 'Nithyakalyani', role: 'Research Associate and Project Manager (full time)', start: '2025-06' },
+  { name: 'Nikil PS', role: 'AI Fullstack Developer', start: '2025-12' },
+  { name: 'Nalla Perumal Aayush C', role: 'AI Forward Deployed Engineer', start: '2026-12' },
+  { name: 'Mithun', role: 'Virtual Laboratory Developer', start: '2026-12' },
+  { name: 'Deepak', role: 'Virtual Laboratory Developer', start: '2026-12' },
+  { name: 'Abhishek', role: 'Physical AI Intern', start: '2026-06', end: '2026-12' },
+  { name: 'Harish Kumar', role: 'Physical AI Intern', start: '2026-06', end: '2026-12' },
+  { name: 'Mohita Varshini S', role: 'Intern', start: '2026-01', end: '2026-11' },
+  { name: 'Vasantham Sowmya', role: 'Intern', start: '2026-01', end: '2026-11' },
+  { name: 'Shabari M', role: 'Intern', start: '2026-06', end: '2026-07' },
+  { name: 'Varshini S', role: 'Intern', start: '2026-06', end: '2026-07' },
+  { name: 'Sakthi S', role: 'Intern', start: '2026-01', end: '2026-06' },
+  { name: 'Challagandla Anantha Pavan', role: 'LLM Engineering Intern', start: '2025-12', end: '2026-06' },
+  { name: 'Sangam Jayavardhan Reddy', role: 'LLM Engineering Intern (Lead)', start: '2025-12', end: '2026-06' },
+  { name: 'Susrith Jonnalagadda', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
+  { name: 'Sai Tejeshwar Reddy Tera', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
+  { name: 'Manas Nair', role: 'AI Engineer' },
 ]
 
 /** Short facts for the strip under the Products row. */
