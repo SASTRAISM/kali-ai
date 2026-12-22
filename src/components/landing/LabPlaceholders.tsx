@@ -28,9 +28,5 @@ export function Pending({ children }: { children: ReactNode }) {
 }
 
 export function DateLabel({ date }: { date?: string }) {
-  return date ? (
-    <span className="text-xs font-medium text-[#737373]">{formatDate(date)}</span>
-  ) : (
-    <Pending>Date to be confirmed</Pending>
-  )
+  return date ? <span className="text-xs font-medium text-[#737373]">{formatDate(date)}</span> : null
 }

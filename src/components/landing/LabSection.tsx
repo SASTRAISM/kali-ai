@@ -85,12 +85,16 @@ export function LabSection() {
                 </p>
               ))}
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-sm text-[#404040]">
+            <p className="mt-6 text-sm leading-6 text-[#404040]">
               <span className="font-medium">Inaugurated</span>
-              {inauguration.date ? <span>on {formatDate(inauguration.date)}</span> : <Pending>Date to be confirmed</Pending>}
-              <span className="font-medium">by</span>
-              {inauguration.chiefGuest ? <span>{inauguration.chiefGuest}</span> : <Pending>Chief guest to be confirmed</Pending>}
-            </div>
+              {inauguration.date && <> on {formatDate(inauguration.date)}</>}
+              {inauguration.chiefGuest && (
+                <>
+                  {' '}
+                  by <span className="font-medium text-[#171717]">{inauguration.chiefGuest}</span>
+                </>
+              )}
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
