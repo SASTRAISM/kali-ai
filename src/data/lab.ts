@@ -12,7 +12,7 @@
 
 const lab = (file: string) => `${import.meta.env.BASE_URL}lab/${file}`
 
-export type MilestoneKind = 'award' | 'grant' | 'funding' | 'competition' | 'event' | 'international'
+export type MilestoneKind = 'award' | 'grant' | 'funding' | 'competition' | 'event' | 'international' | 'outreach'
 
 export type Milestone = {
   id: string
@@ -23,6 +23,12 @@ export type Milestone = {
   date?: string
   /** Optional display text for the date, e.g. a range like '19 to 21 July 2026'. */
   when?: string
+  /** Album in src/data/gallery.ts with photos or a certificate for this entry. */
+  albumId?: string
+  /** Opens the album at this photo (0 = first). */
+  albumIndex?: number
+  /** Label on the link to the album. */
+  albumLabel?: string
 }
 
 export type Visit = {
@@ -103,9 +109,51 @@ export const milestones: Milestone[] = [
   {
     id: 'esummit-26',
     kind: 'event',
+    albumId: 'startup-expo',
+    albumLabel: 'View photo',
     title: 'Presented at the E-Summit ’26 Startup Expo',
     detail:
       'SARADHI AI presented its AI solutions to entrepreneurs, mentors and potential investors, and received a memento from the Entrepreneurship Cell.',
+  },
+  {
+    id: 'saradhi-teacher-workshops',
+    kind: 'outreach',
+    date: '2026-09-16',
+    albumId: 'workshops',
+    albumLabel: 'View photos and video',
+    title: 'Teacher workshops under SASTRA AI Samudra Mathanam',
+    detail:
+      'Dr. Venkatesh T trained school teachers on AudioSpark, an AI audio quiz tool for classrooms that works offline on a Jetson device or online from the cloud. The programme is supported by TCS Foundation.',
+  },
+  {
+    id: 'ieee-wie-pitch-2026',
+    kind: 'competition',
+    date: '2026-09',
+    albumId: 'certificates',
+    albumIndex: 1,
+    albumLabel: 'View certificate',
+    title: 'Finalist, 2026 IEEE WIE Big Idea Pitch Competition',
+    detail: 'Team HemoVision received a certificate of appreciation from the IEEE Women in Engineering Committee as a finalist.',
+  },
+  {
+    id: 'ieee-cibcb-2025',
+    kind: 'international',
+    date: '2025-08-20',
+    when: '20 to 22 August 2025',
+    albumId: 'certificates',
+    albumIndex: 0,
+    albumLabel: 'View certificate',
+    title: '2025 IEEE CIS Student Grand Competition at IEEE CIBCB 2025, Taiwan',
+    detail:
+      'GenLIFE, a generative AI system that analyses EEG signals to help diagnose and manage neurogenetic disorders in rural healthcare, was presented at National Cheng Kung University, Tainan. Team: D. Nithyakalyani, Manas M. Nair, Mervath M., Harini M., Subhiksha N. and Nandhini S., mentored by T. Venkatesh and K. Adalarasu.',
+  },
+  {
+    id: 'lt-ideation-challenge-s2',
+    kind: 'competition',
+    albumId: 'lt-ideation',
+    albumLabel: 'View photo',
+    title: 'Grand Finale, L&T Digital Energy Solutions Ideation Challenge Season 2',
+    detail: 'The team reached the grand finale of the ideation challenge run by L&T Power Transmission and Distribution.',
   },
   {
     id: 'japan-academic-visit',

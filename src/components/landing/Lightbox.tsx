@@ -44,7 +44,7 @@ export function Lightbox({ photos, startIndex, onClose }: LightboxProps) {
     for (const offset of [1, -1]) {
       const next = photos[(index + offset + photos.length) % photos.length]
       const img = new Image()
-      img.src = next.full
+      img.src = next.full // for a video this is its cover image
     }
   }, [index, many, photos])
 
@@ -86,13 +86,26 @@ export function Lightbox({ photos, startIndex, onClose }: LightboxProps) {
       </div>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-16">
-        <img
-          key={photo.full}
-          src={photo.full}
-          alt={photo.alt}
-          className="max-h-full max-w-full rounded-lg object-contain"
-          onClick={(event) => event.stopPropagation()}
-        />
+        {photo.video ? (
+          <video
+            key={photo.video}
+            src={photo.video}
+            poster={photo.full}
+            controls
+            autoPlay
+            playsInline
+            className="max-h-full max-w-full rounded-lg bg-black"
+            onClick={(event) => event.stopPropagation()}
+          />
+        ) : (
+          <img
+            key={photo.full}
+            src={photo.full}
+            alt={photo.alt}
+            className={`max-h-full max-w-full rounded-lg object-contain ${photo.contain ? 'bg-white' : ''}`}
+            onClick={(event) => event.stopPropagation()}
+          />
+        )}
 
         {many && (
           <>

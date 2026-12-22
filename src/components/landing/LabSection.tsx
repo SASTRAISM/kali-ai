@@ -1,4 +1,4 @@
-import { Award, Globe, HandCoins, Images, Plane, Presentation, Trophy } from 'lucide-react'
+import { Award, Globe, HandCoins, Images, Play, Plane, Presentation, School, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { inauguration, milestones, team, visits, type Member, type MilestoneKind } from '../../data/lab'
@@ -14,6 +14,7 @@ const KIND: Record<MilestoneKind, { label: string; icon: LucideIcon }> = {
   competition: { label: 'Competition', icon: Trophy },
   event: { label: 'Showcase', icon: Presentation },
   international: { label: 'International', icon: Globe },
+  outreach: { label: 'Outreach', icon: School },
 }
 
 /** Newest first; entries without a date keep their order at the end. */
@@ -173,6 +174,16 @@ export function LabSection() {
                   </div>
                   <h3 className="mt-1.5 text-base leading-6 font-semibold tracking-tight text-[#171717]">{item.title}</h3>
                   <p className="mt-1 text-sm leading-6 text-[#525252]">{item.detail}</p>
+                  {getAlbum(item.albumId) && (
+                    <button
+                      type="button"
+                      onClick={() => openAlbum(item.albumId, item.albumIndex ?? 0)}
+                      className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#A16207] underline-offset-4 transition-colors hover:text-[#171717] hover:underline"
+                    >
+                      <Images className="h-4 w-4" aria-hidden="true" />
+                      {item.albumLabel ?? 'View photos'}
+                    </button>
+                  )}
                 </div>
               </li>
             )
@@ -300,23 +311,43 @@ export function LabSection() {
           </div>
 
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {filtered.slice(0, shown).map((photo, index) => (
-              <li key={photo.full} className="aspect-[4/3] overflow-hidden rounded-xl bg-[#F5F5F5]">
-                <button
-                  type="button"
-                  onClick={() => setViewer({ photos: filtered, index })}
-                  aria-label={`Open photo: ${photo.caption}`}
-                  className="group block h-full w-full cursor-zoom-in"
+            {filtered.slice(0, shown).map((photo, index) => {
+              const featured = index === 0 && filtered.length > 4
+              return (
+                <li
+                  key={photo.full}
+                  className={`relative overflow-hidden rounded-xl ${photo.contain ? 'border border-[#E5E5E5] bg-white' : 'bg-[#F5F5F5]'} ${
+                    featured ? 'col-span-2 aspect-[4/3] sm:row-span-2 sm:aspect-auto' : 'aspect-[4/3]'
+                  }`}
                 >
-                  <img
-                    src={photo.thumb}
-                    alt={photo.alt}
-                    loading="lazy"
-                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${photo.portrait ? 'object-[50%_20%]' : ''}`}
-                  />
-                </button>
-              </li>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => setViewer({ photos: filtered, index })}
+                    aria-label={`Open ${photo.video ? 'video' : 'photo'}: ${photo.caption}`}
+                    className="group block h-full w-full cursor-zoom-in"
+                  >
+                    <img
+                      src={photo.thumb}
+                      alt={photo.alt}
+                      loading="lazy"
+                      className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                        photo.contain ? 'object-contain p-2' : 'object-cover'
+                      } ${photo.portrait ? 'object-[50%_20%]' : ''}`}
+                    />
+                    {photo.video && (
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#171717]/75 text-[#FAFAFA] backdrop-blur transition-colors group-hover:bg-[#FACC15] group-hover:text-[#171717]">
+                          <Play className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden="true" />
+                        </span>
+                      </span>
+                    )}
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171717]/85 via-[#171717]/40 to-transparent px-3 pt-8 pb-2.5 text-left text-xs leading-snug font-medium text-[#FAFAFA] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                      {photo.caption}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
 
           {filtered.length > shown && (
