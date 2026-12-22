@@ -104,6 +104,7 @@ export const visits: Visit[] = [
     names: 'Mr. Ramprakash Ramamoorthy',
     affiliation: 'Director, AI Research at Zoho and ManageEngine',
     note: 'Mentor to SARADHI AI',
+    photo: lab('zoho-visit.jpg'),
     photoHint: 'Mentoring session',
   },
   {
