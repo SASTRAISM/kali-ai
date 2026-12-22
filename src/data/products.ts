@@ -155,6 +155,28 @@ export const products: Product[] = [
       { label: 'Local AI', detail: 'Ollama-based assistant running on site' },
     ],
   },
+  {
+    slug: 'chiti',
+    name: 'CHITI',
+    title: 'CHITI: A Voice Companion Robot with a CRT Face',
+    tagline: 'A desktop robot you wake by name, that talks back and shows its voice on a CRT screen.',
+    category: 'Physical AI',
+    previewVideo: media('products/chiti/chiti-preview.mp4'),
+    fullVideo: media('products/chiti/chiti-full.mp4'),
+    poster: media('products/chiti/chiti-poster.jpg'),
+    summary: [
+      'CHITI is a desktop companion robot you talk to. Say "Wake up CHITI" and it starts listening, answers out loud and handles everyday requests. In the demo it plays a song on request and drafts an invitation email for a get-together.',
+      'Speech comes in through a speech-to-text engine that handles Indian English and regional accents, and replies go out through Piper text-to-speech. The wake word runs on openWakeWord, and the assistant sits on an open-source interface.',
+      'Its face is an old CRT television turned into an audio visualiser. The voice output drives the horizontal deflection and the deflection yoke is rotated 90 degrees, so every word CHITI speaks is drawn on the screen as a live waveform. Above the screen, a vision sensor passes the X-Y position of the person in front of it to a microcontroller, which moves servo-driven eyes to follow them.',
+    ],
+    highlights: [
+      { label: 'Wake word', detail: '"Wake up CHITI", built on openWakeWord' },
+      { label: 'Voice in and out', detail: 'Speech-to-text tuned for Indian accents, Piper TTS for replies' },
+      { label: 'CRT face', detail: 'Voice shown as a live waveform using a 90° rotated yoke' },
+      { label: 'Eyes that follow', detail: 'X-Y tracking from a vision sensor drives servo eyes' },
+      { label: 'Everyday tasks', detail: 'Plays music and drafts emails on request' },
+    ],
+  },
 ]
 
 export function getProduct(slug: string) {
