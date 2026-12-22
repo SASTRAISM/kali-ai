@@ -31,6 +31,22 @@ export type Milestone = {
   albumLabel?: string
 }
 
+export type Competition = {
+  id: string
+  /** Short result shown as a badge, e.g. 'Best Paper Award' or 'Finalist'. */
+  result: string
+  title: string
+  /** Who ran it or where it was held. */
+  host?: string
+  detail: string
+  date?: string
+  when?: string
+  /** Certificate image in src/data/gallery.ts: album and position. */
+  certificate?: { albumId: string; index: number }
+  /** Event photo album, used when there is no certificate. */
+  photoAlbum?: string
+}
+
 export type Visit = {
   id: string
   tag: 'Mentor' | 'Visit'
@@ -76,15 +92,6 @@ export const milestones: Milestone[] = [
     date: '2026-11-06',
   },
   {
-    id: 'ieee-space-2026',
-    kind: 'award',
-    title: 'Best Paper Award at IEEE SPACE 2026, Bengaluru',
-    detail:
-      'For “Generative AI-Driven Self-Healing and Adaptive Spectrum Management for Resilient Satellite Communications” by Pullela Vaishnavi, Dodda Sri Pujitha, Velmugilan Senthilkumar and Dr. Nithyakalyani Doraiswamy, mentored by Dr. Venkatesh T.',
-    date: '2026-07-19',
-    when: '19 to 21 July 2026',
-  },
-  {
     id: 'bharat-bodhan-2026',
     kind: 'event',
     title: 'Showcased at the Bharat Bodhan AI Conclave 2026',
@@ -99,12 +106,6 @@ export const milestones: Milestone[] = [
     title: 'IEEE PES Region 10 Student Travel Grant',
     detail:
       'Robert Nobili Britto, Ph.D. scholar and TATA Sons ABCDE Fellow at the lab, presented “A Generative AI-Driven CNN–ARIMA Framework for Power Forecasting in PEV-Integrated Smart Grids” at IEEE APPEEC 2026, Singapore, with his travel and stay covered by the grant.',
-  },
-  {
-    id: 'ieee-edge-ai-challenge',
-    kind: 'competition',
-    title: '4th place globally, IEEE Generative AI on Edge AI Challenge',
-    detail: 'Team HemoVision from SARADHI AI reached the world-level finals and finished fourth worldwide.',
   },
   {
     id: 'esummit-26',
@@ -126,41 +127,59 @@ export const milestones: Milestone[] = [
       'Dr. Venkatesh T trained school teachers on AudioSpark, an AI audio quiz tool for classrooms that works offline on a Jetson device or online from the cloud. The programme is supported by TCS Foundation.',
   },
   {
-    id: 'ieee-wie-pitch-2026',
-    kind: 'competition',
-    date: '2026-09',
-    albumId: 'certificates',
-    albumIndex: 1,
-    albumLabel: 'View certificate',
-    title: 'Finalist, 2026 IEEE WIE Big Idea Pitch Competition',
-    detail: 'Team HemoVision received a certificate of appreciation from the IEEE Women in Engineering Committee as a finalist.',
-  },
-  {
-    id: 'ieee-cibcb-2025',
-    kind: 'international',
-    date: '2025-08-20',
-    when: '20 to 22 August 2025',
-    albumId: 'certificates',
-    albumIndex: 0,
-    albumLabel: 'View certificate',
-    title: '2025 IEEE CIS Student Grand Competition at IEEE CIBCB 2025, Taiwan',
-    detail:
-      'GenLIFE, a generative AI system that analyses EEG signals to help diagnose and manage neurogenetic disorders in rural healthcare, was presented at National Cheng Kung University, Tainan. Team: D. Nithyakalyani, Manas M. Nair, Mervath M., Harini M., Subhiksha N. and Nandhini S., mentored by T. Venkatesh and K. Adalarasu.',
-  },
-  {
-    id: 'lt-ideation-challenge-s2',
-    kind: 'competition',
-    albumId: 'lt-ideation',
-    albumLabel: 'View photo',
-    title: 'Grand Finale, L&T Digital Energy Solutions Ideation Challenge Season 2',
-    detail: 'The team reached the grand finale of the ideation challenge run by L&T Power Transmission and Distribution.',
-  },
-  {
     id: 'japan-academic-visit',
     kind: 'international',
     title: 'Academic visit to Japan',
     detail:
       'Dr. T. Venkatesh, Founder and Director of SARADHI AI, visited Kobe University, RIKEN and the University of Hyogo.',
+  },
+]
+
+/** Competitions, in display order. Cards show the certificate if there is one, else an event photo. */
+export const competitions: Competition[] = [
+  {
+    id: 'ieee-space-2026',
+    result: 'Best Paper Award',
+    title: 'IEEE SPACE 2026',
+    host: 'Bengaluru',
+    detail:
+      'For “Generative AI-Driven Self-Healing and Adaptive Spectrum Management for Resilient Satellite Communications” by Pullela Vaishnavi, Dodda Sri Pujitha, Velmugilan Senthilkumar and Dr. Nithyakalyani Doraiswamy, mentored by Dr. Venkatesh T.',
+    date: '2026-07-19',
+    when: '19 to 21 July 2026',
+  },
+  {
+    id: 'ieee-edge-ai-challenge',
+    result: '4th globally',
+    title: 'IEEE Generative AI on Edge AI Challenge',
+    detail: 'Team HemoVision from SARADHI AI reached the world-level finals and finished fourth worldwide.',
+  },
+  {
+    id: 'ieee-wie-pitch-2026',
+    result: 'Finalist',
+    title: '2026 IEEE WIE Big Idea Pitch Competition',
+    host: 'IEEE Women in Engineering Committee',
+    detail: 'Team HemoVision was recognised as a finalist and received a certificate of appreciation.',
+    date: '2026-09',
+    certificate: { albumId: 'certificates', index: 1 },
+  },
+  {
+    id: 'lt-ideation-challenge-s2',
+    result: 'Grand Finale',
+    title: 'L&T Digital Energy Solutions Ideation Challenge Season 2',
+    host: 'L&T Power Transmission and Distribution',
+    detail: 'The team was selected for the grand finale of the ideation challenge.',
+    photoAlbum: 'lt-ideation',
+  },
+  {
+    id: 'ieee-cibcb-2025',
+    result: 'Presented in Taiwan',
+    title: '2025 IEEE CIS Student Grand Competition',
+    host: 'IEEE CIBCB 2025, National Cheng Kung University, Tainan',
+    detail:
+      'GenLIFE, a generative AI system that analyses EEG signals to help diagnose and manage neurogenetic disorders in rural healthcare. Team: D. Nithyakalyani, Manas M. Nair, Mervath M., Harini M., Subhiksha N. and Nandhini S., mentored by T. Venkatesh and K. Adalarasu.',
+    date: '2025-08-20',
+    when: '20 to 22 August 2025',
+    certificate: { albumId: 'certificates', index: 0 },
   },
 ]
 
@@ -223,9 +242,9 @@ export const team: Member[] = [
 
 /** Short facts for the strip under the Products row. */
 export const highlights = [
-  { value: 'Best Paper', label: 'IEEE SPACE 2026, Bengaluru', target: 'milestones' },
+  { value: 'Best Paper', label: 'IEEE SPACE 2026, Bengaluru', target: 'competitions' },
   { value: '₹1 Cr', label: 'Total funding support received', target: 'milestones' },
-  { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'milestones' },
+  { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'competitions' },
   { value: 'Mentored by', label: 'Mr. Ramprakash Ramamoorthy, Zoho and ManageEngine', target: 'visits' },
 ]
 

@@ -1,7 +1,7 @@
-import { Award, Globe, HandCoins, Images, Play, Plane, Presentation, School, Trophy } from 'lucide-react'
+import { Award, FileBadge, Globe, HandCoins, Images, Play, Plane, Presentation, School, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { inauguration, milestones, team, visits, type Member, type MilestoneKind } from '../../data/lab'
+import { inauguration, milestones, team, visits, type Member, type MilestoneKind, competitions } from '../../data/lab'
 import { formatDate } from '../../lib/formatDate'
 import { allPhotos, galleryCategories, getAlbum, type GalleryCategory, type GalleryPhoto } from '../../data/gallery'
 import { Lightbox } from './Lightbox'
@@ -189,6 +189,71 @@ export function LabSection() {
             )
           })}
         </ol>
+      </section>
+
+      {/* Competitions and certificates */}
+      <section id="competitions" className="border-t border-[#E5E5E5] bg-[#FAFAFA]">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
+          <SectionHeading label="Competitions" title="Competitions and certificates" />
+
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {competitions.map((item) => {
+              const certificate = item.certificate ? getAlbum(item.certificate.albumId)?.photos[item.certificate.index] : undefined
+              const photo = !certificate ? getAlbum(item.photoAlbum)?.photos[0] : undefined
+              const media = certificate ?? photo
+              const open = () =>
+                item.certificate ? openAlbum(item.certificate.albumId, item.certificate.index) : openAlbum(item.photoAlbum, 0)
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white/90 transition-colors duration-300 hover:border-[#FACC15]"
+                >
+                  <div className="relative aspect-[4/3] shrink-0 overflow-hidden border-b border-[#E5E5E5]">
+                    {media ? (
+                      <button
+                        type="button"
+                        onClick={open}
+                        aria-label={`${certificate ? 'View certificate' : 'View photo'}: ${item.title}`}
+                        className={`group block h-full w-full cursor-zoom-in overflow-hidden ${certificate ? 'bg-white' : 'bg-[#F5F5F5]'}`}
+                      >
+                        <img
+                          src={media.thumb}
+                          alt={media.alt}
+                          loading="lazy"
+                          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${certificate ? 'object-contain p-4' : 'object-cover'}`}
+                        />
+                        {certificate && (
+                          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#171717]/80 px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] backdrop-blur transition-colors group-hover:bg-[#FACC15] group-hover:text-[#171717]">
+                            <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
+                            Certificate
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#FFF8E1] via-[#FEF3C7] to-[#FFFBEB] px-6 text-center">
+                        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white/80 text-[#A16207]">
+                          <Trophy className="h-7 w-7" aria-hidden="true" />
+                        </span>
+                        <span className="bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
+                          {item.result}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <span className="rounded-full bg-[#171717] px-2.5 py-0.5 text-[11px] font-semibold text-[#FACC15]">{item.result}</span>
+                      {item.when ? <span className="text-xs font-medium text-[#737373]">{item.when}</span> : <DateLabel date={item.date} />}
+                    </div>
+                    <h3 className="mt-3 text-base leading-6 font-semibold tracking-tight text-[#171717]">{item.title}</h3>
+                    {item.host && <p className="mt-0.5 text-sm text-[#737373]">{item.host}</p>}
+                    <p className="mt-2 text-sm leading-6 text-[#525252]">{item.detail}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </section>
 
       {/* Mentors and honourable visits */}

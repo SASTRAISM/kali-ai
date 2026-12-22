@@ -19,23 +19,26 @@ export function Navbar({ onGetStarted }: NavbarProps) {
           </span>
         </a>
 
-        <div className="hidden items-center gap-6 text-sm text-[#525252] md:flex lg:gap-8">
+        <div className="hidden items-center gap-5 text-sm whitespace-nowrap text-[#525252] md:flex lg:gap-6 xl:gap-8">
           <a className="transition hover:text-[#171717]" href="#products">
             Products
           </a>
           <a className="transition hover:text-[#171717]" href="#lab">
             The Lab
           </a>
-          <a className="transition hover:text-[#171717]" href="#gallery">
+          <a className="hidden transition hover:text-[#171717] lg:inline" href="#competitions">
+            Awards
+          </a>
+          <a className="hidden transition hover:text-[#171717] lg:inline" href="#gallery">
             Gallery
           </a>
           <a className="transition hover:text-[#171717]" href="#features">
             Features
           </a>
-          <a className="hidden transition hover:text-[#171717] lg:inline" href="#workflow">
+          <a className="hidden transition hover:text-[#171717] xl:inline" href="#workflow">
             Workflow
           </a>
-          <a className="hidden transition hover:text-[#171717] lg:inline" href="#security">
+          <a className="hidden transition hover:text-[#171717] xl:inline" href="#security">
             Security
           </a>
           <a className="transition hover:text-[#171717]" href="#faq">

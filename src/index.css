@@ -89,3 +89,36 @@
     box-shadow: 0 0 10px rgba(250, 204, 21, 0.1);
   }
 }
+
+/* Rolling photo strip under the highlights. The track holds the photos twice, so moving it by half loops cleanly. */
+@keyframes photo-ribbon-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.photo-ribbon {
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.photo-ribbon-track {
+  animation: photo-ribbon-scroll 70s linear infinite;
+}
+
+.photo-ribbon:hover .photo-ribbon-track,
+.photo-ribbon:focus-within .photo-ribbon-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-ribbon {
+    overflow-x: auto;
+  }
+
+  .photo-ribbon-track {
+    animation: none;
+  }
+}
