@@ -34,6 +34,8 @@ export type Visit = {
   date?: string
   photo?: string
   photoHint: string
+  /** Album in src/data/gallery.ts opened when the card's photo is clicked. */
+  albumId?: string
 }
 
 export type Member = {
@@ -117,6 +119,7 @@ export const milestones: Milestone[] = [
 export const visits: Visit[] = [
   {
     id: 'ramprakash-ramamoorthy',
+    albumId: 'zoho-visit',
     tag: 'Mentor',
     names: 'Mr. Ramprakash Ramamoorthy',
     affiliation: 'Director, AI Research at Zoho and ManageEngine',
@@ -126,6 +129,7 @@ export const visits: Visit[] = [
   },
   {
     id: 'iit-gandhinagar',
+    albumId: 'iit-gandhinagar-visit',
     tag: 'Visit',
     names: 'Dr. Anup Kalbalia and Dr. Neeldhara Misra',
     affiliation: 'Indian Institute of Technology Gandhinagar',
@@ -135,6 +139,7 @@ export const visits: Visit[] = [
   },
   {
     id: 'microchip',
+    albumId: 'microchip-visit',
     tag: 'Visit',
     names: 'Microchip Technology',
     affiliation: 'Representatives visited Kauvery Labs',

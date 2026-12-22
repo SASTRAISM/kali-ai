@@ -1,8 +1,10 @@
-import { Award, Globe, HandCoins, Plane, Presentation, Trophy } from 'lucide-react'
+import { Award, Globe, HandCoins, Images, Plane, Presentation, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { inauguration, milestones, team, visits, type Member, type MilestoneKind } from '../../data/lab'
 import { formatDate } from '../../lib/formatDate'
+import { allPhotos, galleryCategories, getAlbum, type GalleryCategory, type GalleryPhoto } from '../../data/gallery'
+import { Lightbox } from './Lightbox'
 import { DateLabel, Pending, PhotoFrame } from './LabPlaceholders'
 
 const KIND: Record<MilestoneKind, { label: string; icon: LucideIcon }> = {
@@ -55,6 +57,23 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase()
 
+/** Wraps a photo so clicking it opens an album; shows a "+N photos" tag when there is more than one. */
+function AlbumTrigger({ count, onOpen, label, children }: { count: number; onOpen: () => void; label: string; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onOpen} aria-label={label} className="group/album relative block h-full w-full cursor-zoom-in">
+      {children}
+      {count > 1 && (
+        <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-[#171717]/80 px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] backdrop-blur transition-colors group-hover/album:bg-[#FACC15] group-hover/album:text-[#171717]">
+          <Images className="h-3.5 w-3.5" aria-hidden="true" />
+          {count} photos
+        </span>
+      )}
+    </button>
+  )
+}
+
+const GALLERY_PAGE = 12
+
 function SectionHeading({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
   return (
     <div className="max-w-3xl">
@@ -69,6 +88,15 @@ export function LabSection() {
   const [mainPhoto, ...sidePhotos] = inauguration.photos
   const [mainHint, ...sideHints] = inauguration.photoHints
   const { current, past } = splitTeam(team)
+  const [viewer, setViewer] = useState<{ photos: GalleryPhoto[]; index: number } | null>(null)
+  const [filter, setFilter] = useState<GalleryCategory | 'All'>('All')
+  const [shown, setShown] = useState(GALLERY_PAGE)
+  const inaugurationAlbum = getAlbum('inauguration')
+  const openAlbum = (id: string | undefined, index = 0) => {
+    const album = getAlbum(id)
+    if (album && album.photos.length > 0) setViewer({ photos: album.photos, index: Math.min(index, album.photos.length - 1) })
+  }
+  const filtered = filter === 'All' ? allPhotos : allPhotos.filter((photo) => photo.category === filter)
 
   return (
     <div id="lab">
@@ -99,11 +127,23 @@ export function LabSection() {
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-3 aspect-video overflow-hidden rounded-2xl">
-              <PhotoFrame src={mainPhoto} hint={mainHint} alt="Inauguration of the lab" className="rounded-2xl" />
+              {inaugurationAlbum ? (
+                <AlbumTrigger count={inaugurationAlbum.photos.length} onOpen={() => openAlbum('inauguration', 0)} label="Open inauguration photos">
+                  <PhotoFrame src={mainPhoto} hint={mainHint} alt="Inauguration of the lab" className="rounded-2xl" />
+                </AlbumTrigger>
+              ) : (
+                <PhotoFrame src={mainPhoto} hint={mainHint} alt="Inauguration of the lab" className="rounded-2xl" />
+              )}
             </div>
             {sidePhotos.map((photo, index) => (
               <div key={sideHints[index]} className="aspect-[4/3] overflow-hidden rounded-xl">
-                <PhotoFrame src={photo} hint={sideHints[index]} alt={sideHints[index]} className="rounded-xl" />
+                {inaugurationAlbum ? (
+                  <AlbumTrigger count={0} onOpen={() => openAlbum('inauguration', index + 1)} label={`Open photo: ${sideHints[index]}`}>
+                    <PhotoFrame src={photo} hint={sideHints[index]} alt={sideHints[index]} className="rounded-xl" />
+                  </AlbumTrigger>
+                ) : (
+                  <PhotoFrame src={photo} hint={sideHints[index]} alt={sideHints[index]} className="rounded-xl" />
+                )}
               </div>
             ))}
           </div>
@@ -149,7 +189,17 @@ export function LabSection() {
             {visits.map((visit) => (
               <article key={visit.id} className="overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white/90">
                 <div className="aspect-video">
-                  <PhotoFrame src={visit.photo} hint={visit.photoHint} alt={visit.names} />
+                  {getAlbum(visit.albumId) ? (
+                    <AlbumTrigger
+                      count={getAlbum(visit.albumId)?.photos.length ?? 0}
+                      onOpen={() => openAlbum(visit.albumId)}
+                      label={`Open photos: ${visit.names}`}
+                    >
+                      <PhotoFrame src={visit.photo} hint={visit.photoHint} alt={visit.names} />
+                    </AlbumTrigger>
+                  ) : (
+                    <PhotoFrame src={visit.photo} hint={visit.photoHint} alt={visit.names} />
+                  )}
                 </div>
                 <div className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -217,6 +267,73 @@ export function LabSection() {
             ),
         )}
       </section>
+      {/* Gallery */}
+      <section id="gallery" className="border-t border-[#E5E5E5] bg-[#FAFAFA]">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
+          <SectionHeading label="Gallery" title="Life at the lab" />
+
+          <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter photos">
+            {(['All', ...galleryCategories] as const).map((category) => {
+              const count = category === 'All' ? allPhotos.length : allPhotos.filter((p) => p.category === category).length
+              if (count === 0) return null
+              const active = filter === category
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setFilter(category)
+                    setShown(GALLERY_PAGE)
+                  }}
+                  className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
+                    active
+                      ? 'bg-[#171717] text-[#FAFAFA]'
+                      : 'border border-[#D4D4D4] bg-white/80 text-[#404040] hover:border-[#FACC15] hover:bg-[#FEF3C7] hover:text-[#171717]'
+                  }`}
+                >
+                  {category}
+                  <span className={`ml-1.5 text-xs ${active ? 'text-[#FACC15]' : 'text-[#A3A3A3]'}`}>{count}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {filtered.slice(0, shown).map((photo, index) => (
+              <li key={photo.full} className="aspect-[4/3] overflow-hidden rounded-xl bg-[#F5F5F5]">
+                <button
+                  type="button"
+                  onClick={() => setViewer({ photos: filtered, index })}
+                  aria-label={`Open photo: ${photo.caption}`}
+                  className="group block h-full w-full cursor-zoom-in"
+                >
+                  <img
+                    src={photo.thumb}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${photo.portrait ? 'object-[50%_20%]' : ''}`}
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {filtered.length > shown && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShown((value) => value + GALLERY_PAGE)}
+                className="cursor-pointer rounded-full border border-[#D4D4D4] bg-white/80 px-6 py-3 text-sm font-medium text-[#404040] transition-all duration-300 hover:border-[#FACC15] hover:bg-[#FEF3C7] hover:text-[#171717]"
+              >
+                Show more photos ({filtered.length - shown} more)
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {viewer && <Lightbox photos={viewer.photos} startIndex={viewer.index} onClose={() => setViewer(null)} />}
     </div>
   )
 }
