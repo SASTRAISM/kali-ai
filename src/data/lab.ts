@@ -52,9 +52,9 @@ export const inauguration = {
     'Students and interns at the lab build foundation models, physical AI and robotics systems, including the products shown above.',
   ],
   date: undefined as string | undefined,
-  chiefGuest: undefined as string | undefined,
-  photos: [undefined, undefined, undefined, undefined] as (string | undefined)[],
-  photoHints: ['Inauguration ceremony', 'Ribbon cutting or lamp lighting', 'Chief guest at the lab', 'Team photo'],
+  chiefGuest: 'Dr. S. Vaidhyasubramaniam, Vice-Chancellor, SASTRA Deemed University' as string | undefined,
+  photos: [lab('inauguration-ribbon.jpg'), lab('inauguration-lamp.jpg'), lab('inauguration-team.jpg'), lab('inauguration-tour.jpg')] as (string | undefined)[],
+  photoHints: ['Ribbon cutting at the inauguration', 'Lamp lighting at the inauguration', 'Talking with the team at the inauguration', 'Lab tour during the inauguration'],
 }
 
 export const milestones: Milestone[] = [
