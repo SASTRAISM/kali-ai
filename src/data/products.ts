@@ -21,7 +21,7 @@ export type Product = {
 
 const media = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
-export const products: Product[] = [
+const allProducts: Product[] = [
   {
     slug: 'atas',
     name: 'ATAS 2.0',
@@ -199,6 +199,28 @@ export const products: Product[] = [
       { label: 'Fully offline', detail: 'Everything runs on edge hardware, no internet needed' },
     ],
   },
+]
+
+/**
+ * Order of the cards in the Products row. To reorder, move slugs around here.
+ * Any product not listed is added at the end.
+ */
+const DISPLAY_ORDER = [
+  'chiti',
+  'madaivirundhu',
+  'quadruped',
+  'staircase-robot',
+  'chess-arm',
+  'surface-cleaner',
+  'atas',
+  'nirvana',
+]
+
+export const products: Product[] = [
+  ...DISPLAY_ORDER.map((slug) => allProducts.find((product) => product.slug === slug)).filter(
+    (product): product is Product => Boolean(product),
+  ),
+  ...allProducts.filter((product) => !DISPLAY_ORDER.includes(product.slug)),
 ]
 
 export function getProduct(slug: string) {
