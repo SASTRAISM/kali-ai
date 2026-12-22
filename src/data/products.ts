@@ -177,6 +177,28 @@ export const products: Product[] = [
       { label: 'Everyday tasks', detail: 'Plays music and drafts emails on request' },
     ],
   },
+  {
+    slug: 'quadruped',
+    name: 'Voice-Controlled Quadruped',
+    title: 'Voice-Controlled Quadruped: A Walking Robot That Runs Entirely on the Edge',
+    tagline: 'A four-legged robot that walks, poses and reacts to spoken commands, with no cloud needed.',
+    category: 'Physical AI',
+    previewVideo: media('products/quadruped/quadruped-preview.mp4'),
+    fullVideo: media('products/quadruped/quadruped-full.mp4'),
+    poster: media('products/quadruped/quadruped-poster.jpg'),
+    summary: [
+      'This quadruped robot walks with adaptive, dynamic gaits learned through deep reinforcement learning, and it can also move expressively, from stretching to striking a pose.',
+      'You control it by talking to it. A voice-to-action model, built with generative AI, turns natural spoken commands into movement. It understands around 12 commands for walking and expressive actions, and its small display shows information in three languages.',
+      'The whole pipeline runs on the robot’s own edge hardware: gait control, voice command processing, action execution and the multilingual display. That keeps it responsive in real time and lets it work fully on its own, without cloud services or an internet connection.',
+    ],
+    highlights: [
+      { label: 'Learned gaits', detail: 'Adaptive walking and expressive moves trained with DRL' },
+      { label: 'Voice to action', detail: 'Natural spoken commands mapped to movement with generative AI' },
+      { label: 'Commands', detail: 'Around 12 commands for locomotion and expressions' },
+      { label: 'Multilingual display', detail: 'On-board screen in three languages' },
+      { label: 'Fully offline', detail: 'Everything runs on edge hardware, no internet needed' },
+    ],
+  },
 ]
 
 export function getProduct(slug: string) {
