@@ -12,16 +12,17 @@
 
 const lab = (file: string) => `${import.meta.env.BASE_URL}lab/${file}`
 
-export type MilestoneKind = 'award' | 'funding' | 'event' | 'international'
+export type MilestoneKind = 'award' | 'grant' | 'funding' | 'competition' | 'event' | 'international'
 
 export type Milestone = {
   id: string
   kind: MilestoneKind
   title: string
   detail: string
+  /** 'YYYY-MM' or 'YYYY-MM-DD', used for sorting and, if `when` is not set, for display. */
   date?: string
-  photo?: string
-  photoHint: string
+  /** Optional display text for the date, e.g. a range like '19 to 21 July 2026'. */
+  when?: string
 }
 
 export type Visit = {
@@ -59,33 +60,50 @@ export const inauguration = {
 
 export const milestones: Milestone[] = [
   {
-    id: 'ieee-space-2026',
-    kind: 'award',
-    title: 'Best Paper Award at IEEE SPACE 2026',
-    detail: 'Recognised at the IEEE SPace, Aerospace and defenCE Conference, held in Bengaluru.',
-    photoHint: 'Award presentation',
-  },
-  {
     id: 'tic-funding',
     kind: 'funding',
     title: '₹49.50 lakh funding support for GridShield AI',
     detail:
-      'Funding support letter under the Technology Innovation Centre (TIC), supported by TCS Foundation, received during the inauguration of the TCS Indo-Japan Centre of Excellence.',
-    photoHint: 'Receiving the funding letter',
+      'GridShield AI, our innovation for the power sector, received a funding support letter under the Technology Innovation Centre (TIC), supported by TCS Foundation. It was presented by Shri K. Krithivasan, CEO and MD of TCS, at the inauguration of the TCS Indo-Japan Centre of Excellence at SASTRA.',
+    date: '2026-11-06',
   },
   {
-    id: 'esummit-26',
-    kind: 'event',
-    title: 'Showcased at the E-Summit ’26 Startup Expo',
-    detail: 'SARADHI AI was showcased at the startup expo.',
-    photoHint: 'Expo stall',
+    id: 'ieee-space-2026',
+    kind: 'award',
+    title: 'Best Paper Award at IEEE SPACE 2026, Bengaluru',
+    detail:
+      'For “Generative AI-Driven Self-Healing and Adaptive Spectrum Management for Resilient Satellite Communications” by Pullela Vaishnavi, Dodda Sri Pujitha, Velmugilan Senthilkumar and Dr. Nithyakalyani Doraiswamy, mentored by Dr. Venkatesh T.',
+    date: '2026-07-19',
+    when: '19 to 21 July 2026',
   },
   {
     id: 'bharat-bodhan-2026',
     kind: 'event',
-    title: 'Presented at the Bharat Bodhan AI Conclave 2026',
-    detail: 'SARADHI AI was presented at the conclave.',
-    photoHint: 'Conclave presentation',
+    title: 'Showcased at the Bharat Bodhan AI Conclave 2026',
+    detail:
+      'SARADHI AI presented its AI innovations in education at the conclave organised by the Ministry of Education, Government of India, at Bharat Mandapam, New Delhi.',
+    date: '2026-02-12',
+    when: '12 and 13 February 2026',
+  },
+  {
+    id: 'ieee-appeec-travel-grant',
+    kind: 'grant',
+    title: 'IEEE PES Region 10 Student Travel Grant',
+    detail:
+      'Robert Nobili Britto, Ph.D. scholar and TATA Sons ABCDE Fellow at the lab, presented “A Generative AI-Driven CNN–ARIMA Framework for Power Forecasting in PEV-Integrated Smart Grids” at IEEE APPEEC 2026, Singapore, with his travel and stay covered by the grant.',
+  },
+  {
+    id: 'ieee-edge-ai-challenge',
+    kind: 'competition',
+    title: '4th place globally, IEEE Generative AI on Edge AI Challenge',
+    detail: 'Team HemoVision from SARADHI AI reached the world-level finals and finished fourth worldwide.',
+  },
+  {
+    id: 'esummit-26',
+    kind: 'event',
+    title: 'Presented at the E-Summit ’26 Startup Expo',
+    detail:
+      'SARADHI AI presented its AI solutions to entrepreneurs, mentors and potential investors, and received a memento from the Entrepreneurship Cell.',
   },
   {
     id: 'japan-academic-visit',
@@ -93,7 +111,6 @@ export const milestones: Milestone[] = [
     title: 'Academic visit to Japan',
     detail:
       'Dr. T. Venkatesh, Founder and Director of SARADHI AI, visited Kobe University, RIKEN and the University of Hyogo.',
-    photoHint: 'Visit in Japan',
   },
 ]
 
@@ -155,7 +172,7 @@ export const team: Member[] = [
 export const highlights = [
   { value: 'Best Paper', label: 'IEEE SPACE 2026, Bengaluru', target: 'milestones' },
   { value: '₹49.50 lakh', label: 'TIC funding support, backed by TCS Foundation', target: 'milestones' },
-  { value: 'On stage', label: 'E-Summit ’26 Startup Expo and Bharat Bodhan AI Conclave 2026', target: 'milestones' },
+  { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'milestones' },
   { value: 'Mentored by', label: 'Mr. Ramprakash Ramamoorthy, Zoho and ManageEngine', target: 'visits' },
 ]
 

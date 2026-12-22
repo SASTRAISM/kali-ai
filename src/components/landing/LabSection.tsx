@@ -1,4 +1,4 @@
-import { Award, Globe, HandCoins, Presentation } from 'lucide-react'
+import { Award, Globe, HandCoins, Plane, Presentation, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { inauguration, milestones, team, visits, type Member, type MilestoneKind } from '../../data/lab'
@@ -7,8 +7,10 @@ import { DateLabel, Pending, PhotoFrame } from './LabPlaceholders'
 
 const KIND: Record<MilestoneKind, { label: string; icon: LucideIcon }> = {
   award: { label: 'Award', icon: Award },
+  grant: { label: 'Grant', icon: Plane },
   funding: { label: 'Funding', icon: HandCoins },
-  event: { label: 'Presented at', icon: Presentation },
+  competition: { label: 'Competition', icon: Trophy },
+  event: { label: 'Showcase', icon: Presentation },
   international: { label: 'International', icon: Globe },
 }
 
@@ -104,29 +106,29 @@ export function LabSection() {
         </div>
       </section>
 
-      {/* Milestones and recognition */}
+      {/* Achievements and milestones (no photos) */}
       <section id="milestones" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
-        <SectionHeading label="Milestones" title="Recognition and where we have presented" />
+        <SectionHeading label="Achievements" title="Recognition and milestones" />
 
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-x-8 gap-y-3 md:grid-cols-2">
           {sortedMilestones.map((item) => {
             const kind = KIND[item.kind]
             const Icon = kind.icon
             return (
-              <li key={item.id} className="overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white/90 transition-all duration-300 hover:border-[#FACC15]">
-                <div className="aspect-[16/9]">
-                  <PhotoFrame src={item.photo} hint={item.photoHint} alt={item.title} />
-                </div>
-                <div className="p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#A16207] uppercase">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {kind.label}
-                    </span>
-                    <DateLabel date={item.date} />
+              <li
+                key={item.id}
+                className="flex gap-4 rounded-xl border border-[#E5E5E5] bg-white/90 p-4 transition-colors duration-300 hover:border-[#FACC15] sm:p-5"
+              >
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#A16207]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-[11px] font-semibold tracking-wide text-[#A16207] uppercase">{kind.label}</span>
+                    {item.when ? <span className="text-xs font-medium text-[#737373]">{item.when}</span> : <DateLabel date={item.date} />}
                   </div>
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight text-[#171717]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#525252]">{item.detail}</p>
+                  <h3 className="mt-1.5 text-base leading-6 font-semibold tracking-tight text-[#171717]">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#525252]">{item.detail}</p>
                 </div>
               </li>
             )
