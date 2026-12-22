@@ -112,6 +112,8 @@ export const visits: Visit[] = [
     tag: 'Visit',
     names: 'Dr. Anup Kalbalia and Dr. Neeldhara Misra',
     affiliation: 'Indian Institute of Technology Gandhinagar',
+    note: 'Visited Kauvery Labs',
+    photo: lab('iit-gandhinagar-visit.jpg'),
     photoHint: 'Visit photo',
   },
   {
