@@ -1,9 +1,9 @@
-import { Award, FileBadge, Globe, HandCoins, Images, Play, Plane, Presentation, School, Trophy } from 'lucide-react'
+import { Award, FileBadge, Globe, HandCoins, Images, Play, Plane, Presentation, School, Trophy, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { inauguration, milestones, team, visits, type Member, type MilestoneKind, competitions } from '../../data/lab'
+import { inauguration, milestones, team, visits, type Member, type MilestoneKind, recognitions, type Recognition } from '../../data/lab'
 import { formatDate } from '../../lib/formatDate'
-import { allPhotos, galleryCategories, getAlbum, type GalleryCategory, type GalleryPhoto } from '../../data/gallery'
+import { allPhotos, galleryCategories, getAlbum, photoIndex, type GalleryCategory, type GalleryPhoto } from '../../data/gallery'
 import { Lightbox } from './Lightbox'
 import { DateLabel, Pending, PhotoFrame } from './LabPlaceholders'
 
@@ -15,6 +15,7 @@ const KIND: Record<MilestoneKind, { label: string; icon: LucideIcon }> = {
   event: { label: 'Showcase', icon: Presentation },
   international: { label: 'International', icon: Globe },
   outreach: { label: 'Outreach', icon: School },
+  team: { label: 'Team', icon: Users },
 }
 
 /** Newest first; entries without a date keep their order at the end. */
@@ -70,6 +71,79 @@ function AlbumTrigger({ count, onOpen, label, children }: { count: number; onOpe
         </span>
       )}
     </button>
+  )
+}
+
+const AWARD_GROUPS = [
+  { id: 'award', title: 'Awards and honours', items: recognitions.filter((item) => item.group === 'award') },
+  { id: 'competition', title: 'Competitions', items: recognitions.filter((item) => item.group === 'competition') },
+].filter((group) => group.items.length > 0)
+
+/** One award or competition: certificate (or event photo, or a trophy panel) on top, details below. */
+function RecognitionCard({ item, onOpen }: { item: Recognition; onOpen: (albumId: string | undefined, index?: number) => void }) {
+  const certificate = item.certificate
+    ? getAlbum(item.certificate.albumId)?.photos[photoIndex(item.certificate.albumId, item.certificate.n)]
+    : undefined
+  const photo = !certificate ? getAlbum(item.photoAlbum)?.photos[0] : undefined
+  const media = certificate ?? photo
+  const open = () =>
+    item.certificate ? onOpen(item.certificate.albumId, photoIndex(item.certificate.albumId, item.certificate.n)) : onOpen(item.photoAlbum, 0)
+  const extraPhotos = certificate && getAlbum(item.photoAlbum)
+
+  return (
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white/90 transition-colors duration-300 hover:border-[#FACC15]">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden border-b border-[#E5E5E5]">
+        {media ? (
+          <button
+            type="button"
+            onClick={open}
+            aria-label={`${certificate ? 'View certificate' : 'View photo'}: ${item.title}`}
+            className={`group block h-full w-full cursor-zoom-in overflow-hidden ${certificate ? 'bg-white' : 'bg-[#F5F5F5]'}`}
+          >
+            <img
+              src={media.thumb}
+              alt={media.alt}
+              loading="lazy"
+              className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${certificate ? 'object-contain p-4' : 'object-cover'}`}
+            />
+            {certificate && (
+              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#171717]/80 px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] backdrop-blur transition-colors group-hover:bg-[#FACC15] group-hover:text-[#171717]">
+                <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
+                Certificate
+              </span>
+            )}
+          </button>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#FFF8E1] via-[#FEF3C7] to-[#FFFBEB] px-6 text-center">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white/80 text-[#A16207]">
+              <Trophy className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <span className="bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
+              {item.result}
+            </span>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="rounded-full bg-[#171717] px-2.5 py-0.5 text-[11px] font-semibold text-[#FACC15]">{item.result}</span>
+          {item.when ? <span className="text-xs font-medium text-[#737373]">{item.when}</span> : <DateLabel date={item.date} />}
+        </div>
+        <h4 className="mt-3 text-base leading-6 font-semibold tracking-tight text-[#171717]">{item.title}</h4>
+        {item.host && <p className="mt-0.5 text-sm text-[#737373]">{item.host}</p>}
+        <p className="mt-2 text-sm leading-6 text-[#525252]">{item.detail}</p>
+        {extraPhotos && (
+          <button
+            type="button"
+            onClick={() => onOpen(item.photoAlbum, 0)}
+            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 self-start text-sm font-medium text-[#A16207] underline-offset-4 transition-colors hover:text-[#171717] hover:underline"
+          >
+            <Images className="h-4 w-4" aria-hidden="true" />
+            {extraPhotos.photos.length > 1 ? 'View photos' : 'View photo'}
+          </button>
+        )}
+      </div>
+    </li>
   )
 }
 
@@ -191,68 +265,24 @@ export function LabSection() {
         </ol>
       </section>
 
-      {/* Competitions and certificates */}
-      <section id="competitions" className="border-t border-[#E5E5E5] bg-[#FAFAFA]">
+      {/* Awards, competitions and certificates */}
+      <section id="awards" className="border-t border-[#E5E5E5] bg-[#FAFAFA]">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-5 md:px-8 md:py-24">
-          <SectionHeading label="Competitions" title="Competitions and certificates" />
+          <SectionHeading label="Awards" title="Awards, competitions and certificates" />
 
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {competitions.map((item) => {
-              const certificate = item.certificate ? getAlbum(item.certificate.albumId)?.photos[item.certificate.index] : undefined
-              const photo = !certificate ? getAlbum(item.photoAlbum)?.photos[0] : undefined
-              const media = certificate ?? photo
-              const open = () =>
-                item.certificate ? openAlbum(item.certificate.albumId, item.certificate.index) : openAlbum(item.photoAlbum, 0)
-              return (
-                <li
-                  key={item.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white/90 transition-colors duration-300 hover:border-[#FACC15]"
-                >
-                  <div className="relative aspect-[4/3] shrink-0 overflow-hidden border-b border-[#E5E5E5]">
-                    {media ? (
-                      <button
-                        type="button"
-                        onClick={open}
-                        aria-label={`${certificate ? 'View certificate' : 'View photo'}: ${item.title}`}
-                        className={`group block h-full w-full cursor-zoom-in overflow-hidden ${certificate ? 'bg-white' : 'bg-[#F5F5F5]'}`}
-                      >
-                        <img
-                          src={media.thumb}
-                          alt={media.alt}
-                          loading="lazy"
-                          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${certificate ? 'object-contain p-4' : 'object-cover'}`}
-                        />
-                        {certificate && (
-                          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#171717]/80 px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] backdrop-blur transition-colors group-hover:bg-[#FACC15] group-hover:text-[#171717]">
-                            <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
-                            Certificate
-                          </span>
-                        )}
-                      </button>
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#FFF8E1] via-[#FEF3C7] to-[#FFFBEB] px-6 text-center">
-                        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white/80 text-[#A16207]">
-                          <Trophy className="h-7 w-7" aria-hidden="true" />
-                        </span>
-                        <span className="bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#A16207] bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
-                          {item.result}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      <span className="rounded-full bg-[#171717] px-2.5 py-0.5 text-[11px] font-semibold text-[#FACC15]">{item.result}</span>
-                      {item.when ? <span className="text-xs font-medium text-[#737373]">{item.when}</span> : <DateLabel date={item.date} />}
-                    </div>
-                    <h3 className="mt-3 text-base leading-6 font-semibold tracking-tight text-[#171717]">{item.title}</h3>
-                    {item.host && <p className="mt-0.5 text-sm text-[#737373]">{item.host}</p>}
-                    <p className="mt-2 text-sm leading-6 text-[#525252]">{item.detail}</p>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          {AWARD_GROUPS.map((group) => (
+            <div key={group.id} className="mt-12 first-of-type:mt-10">
+              <h3 className="text-lg font-semibold tracking-tight text-[#171717]">
+                {group.title}
+                <span className="ml-2 text-sm font-medium text-[#A3A3A3]">{group.items.length}</span>
+              </h3>
+              <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((item) => (
+                  <RecognitionCard key={item.id} item={item} onOpen={openAlbum} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 

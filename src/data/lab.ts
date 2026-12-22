@@ -12,7 +12,7 @@
 
 const lab = (file: string) => `${import.meta.env.BASE_URL}lab/${file}`
 
-export type MilestoneKind = 'award' | 'grant' | 'funding' | 'competition' | 'event' | 'international' | 'outreach'
+export type MilestoneKind = 'award' | 'grant' | 'funding' | 'competition' | 'event' | 'international' | 'outreach' | 'team'
 
 export type Milestone = {
   id: string
@@ -31,8 +31,10 @@ export type Milestone = {
   albumLabel?: string
 }
 
-export type Competition = {
+export type Recognition = {
   id: string
+  /** 'award' for awards, honours and appointments; 'competition' for contests. Decides which group it shows in. */
+  group: 'award' | 'competition'
   /** Short result shown as a badge, e.g. 'Best Paper Award' or 'Finalist'. */
   result: string
   title: string
@@ -41,9 +43,9 @@ export type Competition = {
   detail: string
   date?: string
   when?: string
-  /** Certificate image in src/data/gallery.ts: album and position. */
-  certificate?: { albumId: string; index: number }
-  /** Event photo album, used when there is no certificate. */
+  /** Certificate in src/data/gallery.ts: album and photo number. */
+  certificate?: { albumId: string; n: number }
+  /** Event photos. Shown on the card when there is no certificate, else linked under the text. */
   photoAlbum?: string
 }
 
@@ -88,15 +90,19 @@ export const milestones: Milestone[] = [
     kind: 'funding',
     title: '₹49.50 lakh funding support for GridShield AI',
     detail:
-      'GridShield AI, our innovation for the power sector, received a funding support letter under the Technology Innovation Centre (TIC), supported by TCS Foundation. It was presented by Shri K. Krithivasan, CEO and MD of TCS, at the inauguration of the TCS Indo-Japan Centre of Excellence at SASTRA.',
+      'GridShield AI, an agentic cyber-physical intelligence platform for smart grids, received a funding support letter under the Technology Innovation Centre (TIC), supported by TCS Foundation. It was presented by Shri K. Krithivasan, CEO and MD of TCS, at the inauguration of the TCS Indo-Japan Centre of Excellence at SASTRA. The project runs through Kauverylabs Technologies Pvt. Ltd., with Dr. G. Balasubramanian and Dr. T. Venkatesh as principal investigators and Dr. N. Hemavathi and Dr. Arun Kumar as co-investigators.',
     date: '2026-11-06',
+    albumId: 'gridshield',
+    albumLabel: 'View announcement',
   },
   {
     id: 'bharat-bodhan-2026',
     kind: 'event',
     title: 'Showcased at the Bharat Bodhan AI Conclave 2026',
     detail:
-      'SARADHI AI presented its AI innovations in education at the conclave organised by the Ministry of Education, Government of India, at Bharat Mandapam, New Delhi.',
+      'SARADHI AI showcased its SARA and TARA systems at the conclave organised by the Ministry of Education, Government of India, at Bharat Mandapam, New Delhi.',
+    albumId: 'bharat-bodhan',
+    albumLabel: 'View poster',
     date: '2026-02-12',
     when: '12 and 13 February 2026',
   },
@@ -105,16 +111,22 @@ export const milestones: Milestone[] = [
     kind: 'grant',
     title: 'IEEE PES Region 10 Student Travel Grant',
     detail:
-      'Robert Nobili Britto, Ph.D. scholar and TATA Sons ABCDE Fellow at the lab, presented “A Generative AI-Driven CNN–ARIMA Framework for Power Forecasting in PEV-Integrated Smart Grids” at IEEE APPEEC 2026, Singapore, with his travel and stay covered by the grant.',
+      'Robert Nobili Britto, Ph.D. scholar and TATA Sons ABCDE Fellow at the lab, presented “A Generative AI-Driven CNN–ARIMA Framework for Power Forecasting in PEV-Integrated Smart Grids” at the 18th IEEE APPEEC, Singapore, with his airfare and stay covered by the grant.',
+    date: '2026-08-23',
+    when: '23 to 26 August 2026',
+    albumId: 'appeec-2026',
+    albumLabel: 'View announcement',
   },
   {
     id: 'esummit-26',
     kind: 'event',
     albumId: 'startup-expo',
-    albumLabel: 'View photo',
+    albumLabel: 'View photos',
+    date: '2026-03-13',
+    when: '13 to 15 March 2026',
     title: 'Presented at the E-Summit ’26 Startup Expo',
     detail:
-      'SARADHI AI presented its AI solutions to entrepreneurs, mentors and potential investors, and received a memento from the Entrepreneurship Cell.',
+      'SARADHI AI presented its AI solutions to entrepreneurs, mentors and potential investors, and received a memento from the Entrepreneurship Cell, SASTRA.',
   },
   {
     id: 'saradhi-teacher-workshops',
@@ -124,7 +136,17 @@ export const milestones: Milestone[] = [
     albumLabel: 'View photos and video',
     title: 'Teacher workshops under SASTRA AI Samudra Mathanam',
     detail:
-      'Dr. Venkatesh T trained school teachers on AudioSpark, an AI audio quiz tool for classrooms that works offline on a Jetson device or online from the cloud. The programme is supported by TCS Foundation.',
+      'Dr. Venkatesh T trained school teachers on AudioSpark, an AI audio quiz tool for classrooms that works offline on a Jetson device or online from the cloud. The programme is funded by TCS Foundation as a joint initiative of TATA and SASTRA.',
+  },
+  {
+    id: 'sastraism-first-interns',
+    kind: 'team',
+    date: '2026-01-21',
+    albumId: 'sastraism',
+    albumLabel: 'View poster',
+    title: 'First lead interns of SASTRAISM',
+    detail:
+      'Challagandla Anantha Pavan and Sangam Jayavardhan Reddy joined SASTRA AI Samudra Mathanam (SASTRAISM) as the first lead interns on the TARA module, from 21 January to 30 June 2026.',
   },
   {
     id: 'japan-academic-visit',
@@ -135,43 +157,104 @@ export const milestones: Milestone[] = [
   },
 ]
 
-/** Competitions, in display order. Cards show the certificate if there is one, else an event photo. */
-export const competitions: Competition[] = [
+/** Awards and competitions, in display order within each group. Cards show the certificate if there is one. */
+export const recognitions: Recognition[] = [
   {
     id: 'ieee-space-2026',
+    group: 'award',
     result: 'Best Paper Award',
     title: 'IEEE SPACE 2026',
-    host: 'Bengaluru',
+    host: 'IEEE AESS Bangalore Chapter, Bengaluru',
     detail:
-      'For “Generative AI-Driven Self-Healing and Adaptive Spectrum Management for Resilient Satellite Communications” by Pullela Vaishnavi, Dodda Sri Pujitha, Velmugilan Senthilkumar and Dr. Nithyakalyani Doraiswamy, mentored by Dr. Venkatesh T.',
+      'For “Generative AI-Driven Self-Healing and Adaptive Spectrum Management for Resilient Satellite Communications” by Pullela Vaishnavi, Velmugilan Senthilkumar, Pullela Giridhar, Dodda Sri Pujitha, Nithyakalyani D and Dr. Venkatesh T.',
     date: '2026-07-19',
     when: '19 to 21 July 2026',
+    certificate: { albumId: 'certificates', n: 5 },
+  },
+  {
+    id: 'ieee-ised-2025',
+    group: 'award',
+    result: 'Best Paper Award',
+    title: '13th IEEE ISED 2025',
+    host: 'National Institute of Technology Raipur',
+    detail:
+      'Nithyakalyani D, for “Explainable AI for Classifying Human Leg Movement Patterns in Load-Carrying Scenarios” in the Medical and Healthcare Embedded Devices track.',
+    date: '2025-12-17',
+    when: '17 to 19 December 2025',
+    certificate: { albumId: 'certificates', n: 6 },
+  },
+  {
+    id: 'ieee-cis-vice-chair',
+    group: 'award',
+    result: 'Vice Chair',
+    title: 'IEEE CIS Strategic Planning Subcommittee, 2025–26',
+    host: 'IEEE Computational Intelligence Society',
+    detail: 'Dr. T. Venkatesh was appointed Vice Chair of the subcommittee, which turns the society’s strategic plans into working initiatives.',
+    certificate: { albumId: 'certificates', n: 11 },
+  },
+  {
+    id: 'tic-entrepreneurship-track',
+    group: 'award',
+    result: 'Awarded',
+    title: 'Entrepreneurship and Innovation Track, Technology Innovation Centre at SASTRA',
+    host: 'Supported by TCS Foundation',
+    detail: 'Awarded to Dr. G.R. Brindha and Dr. T. Venkatesh.',
+    date: '2025-12-19',
+    certificate: { albumId: 'certificates', n: 8 },
+  },
+  {
+    id: 'guru-sreshta-2025',
+    group: 'award',
+    result: 'Guru Sreshta Award',
+    title: 'Guru Sreshta Award 2025',
+    host: 'SASTRA Deemed University',
+    detail: 'Dr. T. Venkatesh, for exemplary teaching during the academic year 2024–25.',
+    when: 'Academic year 2024–25',
+    certificate: { albumId: 'certificates', n: 9 },
+  },
+  {
+    id: 'iesa-scholarship-2023',
+    group: 'award',
+    result: 'Scholarship',
+    title: '2023 IESA Emerging Tech Scholarship',
+    host: 'IESA Academy, with IEEE IAS and IEEE PES Pune Section',
+    detail:
+      'Robert Nobili Britto T, Ph.D. scholar at SASTRA, was one of the recipients, for post-graduate research in energy storage, e-mobility and green hydrogen.',
+    when: '2023',
+    certificate: { albumId: 'certificates', n: 10 },
   },
   {
     id: 'ieee-edge-ai-challenge',
+    group: 'competition',
     result: '4th globally',
     title: 'IEEE Generative AI on Edge AI Challenge',
     detail: 'Team HemoVision from SARADHI AI reached the world-level finals and finished fourth worldwide.',
   },
   {
     id: 'ieee-wie-pitch-2026',
+    group: 'competition',
     result: 'Finalist',
     title: '2026 IEEE WIE Big Idea Pitch Competition',
-    host: 'IEEE Women in Engineering Committee',
-    detail: 'Team HemoVision was recognised as a finalist and received a certificate of appreciation.',
+    host: 'IEEE Women in Engineering',
+    detail:
+      'Team HemoVision was a finalist and received a certificate of appreciation. Teams Herculean and GenLIFE AI from the lab also took part.',
     date: '2026-09',
-    certificate: { albumId: 'certificates', index: 1 },
+    certificate: { albumId: 'certificates', n: 2 },
   },
   {
     id: 'lt-ideation-challenge-s2',
+    group: 'competition',
     result: 'Grand Finale',
     title: 'L&T Digital Energy Solutions Ideation Challenge Season 2',
     host: 'L&T Power Transmission and Distribution',
-    detail: 'The team was selected for the grand finale of the ideation challenge.',
+    detail: 'Team Grid Narrator AI, led by Dr. Venkatesh T, took part in the grand finale.',
+    date: '2025-07-24',
+    certificate: { albumId: 'certificates', n: 7 },
     photoAlbum: 'lt-ideation',
   },
   {
     id: 'ieee-cibcb-2025',
+    group: 'competition',
     result: 'Presented in Taiwan',
     title: '2025 IEEE CIS Student Grand Competition',
     host: 'IEEE CIBCB 2025, National Cheng Kung University, Tainan',
@@ -179,7 +262,8 @@ export const competitions: Competition[] = [
       'GenLIFE, a generative AI system that analyses EEG signals to help diagnose and manage neurogenetic disorders in rural healthcare. Team: D. Nithyakalyani, Manas M. Nair, Mervath M., Harini M., Subhiksha N. and Nandhini S., mentored by T. Venkatesh and K. Adalarasu.',
     date: '2025-08-20',
     when: '20 to 22 August 2025',
-    certificate: { albumId: 'certificates', index: 0 },
+    certificate: { albumId: 'certificates', n: 1 },
+    photoAlbum: 'cibcb-2025',
   },
 ]
 
@@ -242,9 +326,9 @@ export const team: Member[] = [
 
 /** Short facts for the strip under the Products row. */
 export const highlights = [
-  { value: 'Best Paper', label: 'IEEE SPACE 2026, Bengaluru', target: 'competitions' },
+  { value: '2 Best Paper Awards', label: 'IEEE SPACE 2026 and IEEE ISED 2025', target: 'awards' },
   { value: '₹1 Cr', label: 'Total funding support received', target: 'milestones' },
-  { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'competitions' },
+  { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'awards' },
   { value: 'Mentored by', label: 'Mr. Ramprakash Ramamoorthy, Zoho and ManageEngine', target: 'visits' },
 ]
 

@@ -12,6 +12,7 @@ const PICKS: [string, number][] = [
   ['class-of-2026', 2],
   ['microchip-visit', 0],
   ['lt-ideation', 0],
+  ['cibcb-2025', 0],
   ['inauguration', 1],
   ['iit-gandhinagar-visit', 0],
   ['startup-expo', 0],

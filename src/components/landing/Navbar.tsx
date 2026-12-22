@@ -26,7 +26,7 @@ export function Navbar({ onGetStarted }: NavbarProps) {
           <a className="transition hover:text-[#171717]" href="#lab">
             The Lab
           </a>
-          <a className="hidden transition hover:text-[#171717] lg:inline" href="#competitions">
+          <a className="hidden transition hover:text-[#171717] lg:inline" href="#awards">
             Awards
           </a>
           <a className="hidden transition hover:text-[#171717] lg:inline" href="#gallery">

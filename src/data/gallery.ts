@@ -13,6 +13,7 @@
 export type GalleryCategory =
   | 'Inauguration'
   | 'Awards'
+  | 'Announcements'
   | 'Workshops'
   | 'Visits'
   | 'Events'
@@ -21,6 +22,8 @@ export type GalleryCategory =
   | 'Meetings'
 
 export type GalleryPhoto = {
+  /** Photo number within its album (the file name), used to point at one photo. */
+  n: number
   thumb: string
   full: string
   alt: string
@@ -83,7 +86,68 @@ const sources: AlbumSource[] = [
         caption: 'Team HemoVision, finalist in the 2026 IEEE WIE Big Idea Pitch Competition',
         alt: 'IEEE Women in Engineering certificate of appreciation for Team HemoVision as a finalist',
       },
+      {
+        n: 3,
+        contain: true,
+        caption: 'Team Herculean, 2026 IEEE WIE Big Idea Pitch Competition',
+        alt: 'IEEE Women in Engineering certificate of participation for Team Herculean',
+      },
+      {
+        n: 4,
+        contain: true,
+        caption: 'Team GenLIFE AI, 2026 IEEE WIE Big Idea Pitch Competition',
+        alt: 'IEEE Women in Engineering certificate of participation for Team GenLIFE AI',
+      },
+      {
+        n: 5,
+        contain: true,
+        caption: 'Best Paper Award, IEEE SPACE 2026, Bengaluru',
+        alt: 'IEEE SPACE 2026 Best Paper Award certificate',
+      },
+      {
+        n: 6,
+        contain: true,
+        caption: 'Best Paper Award, 13th IEEE ISED 2025, NIT Raipur',
+        alt: 'ISED 2025 Best Paper Award certificate for Nithyakalyani D',
+      },
+      {
+        n: 7,
+        contain: true,
+        caption: 'Team Grid Narrator AI, grand finale of the L&T Ideation Challenge Season 2',
+        alt: 'L&T Ideation Challenge Season 2 grand finale certificate of participation',
+      },
+      {
+        n: 8,
+        contain: true,
+        caption: 'Entrepreneurship and Innovation Track, Technology Innovation Centre at SASTRA',
+        alt: 'Technology Innovation Centre award certificate for Dr. G.R. Brindha and Dr. T. Venkatesh',
+      },
+      {
+        n: 9,
+        contain: true,
+        caption: 'Guru Sreshta Award 2025, Dr. T. Venkatesh',
+        alt: 'SASTRA Guru Sreshta Award 2025 for Dr. T. Venkatesh',
+      },
+      {
+        n: 10,
+        contain: true,
+        caption: '2023 IESA Emerging Tech Scholarship, Robert Nobili Britto T',
+        alt: 'IESA Emerging Tech Scholarship 2023 recipients announcement',
+      },
+      {
+        n: 11,
+        contain: true,
+        caption: 'Vice Chair, IEEE CIS Strategic Planning Subcommittee 2025–26',
+        alt: 'IEEE leadership appointment announcement for Dr. T. Venkatesh',
+      },
     ],
+  },
+  {
+    id: 'cibcb-2025',
+    title: 'Presenting GenLIFE at IEEE CIBCB 2025, Tainan, Taiwan',
+    category: 'Awards',
+    alt: 'A team member presenting GenLIFE at the 2025 IEEE CIS Student Grand Competition',
+    photos: [{ n: 1 }],
   },
   {
     id: 'lt-ideation',
@@ -102,6 +166,34 @@ const sources: AlbumSource[] = [
       { n: 2, caption: 'Dr. Venkatesh T explaining how AudioSpark runs offline on a Jetson device or online from the cloud' },
       { n: 3, video: true, caption: 'Dr. Venkatesh T leading the teacher workshop (video)' },
     ],
+  },
+  {
+    id: 'gridshield',
+    title: 'GridShield AI, ₹49.50 lakh Technology Innovation Centre funding',
+    category: 'Announcements',
+    alt: 'GridShield AI funding announcement poster',
+    photos: [{ n: 1, contain: true }],
+  },
+  {
+    id: 'appeec-2026',
+    title: 'IEEE PES Region 10 Student Travel Grant for APPEEC 2026, Singapore',
+    category: 'Announcements',
+    alt: 'Travel grant announcement for Robert Nobili Britto',
+    photos: [{ n: 1, contain: true }],
+  },
+  {
+    id: 'bharat-bodhan',
+    title: 'SARADHI AI at the Bharat Bodhan AI Conclave 2026, New Delhi',
+    category: 'Announcements',
+    alt: 'Poster on showcasing SARADHI AI at the Bharat Bodhan AI Conclave 2026',
+    photos: [{ n: 1, contain: true }],
+  },
+  {
+    id: 'sastraism',
+    title: 'First lead interns of SASTRAISM, TARA module',
+    category: 'Announcements',
+    alt: 'SASTRA AI Samudra Mathanam poster welcoming the first lead interns of the TARA module',
+    photos: [{ n: 1, contain: true }],
   },
   {
     id: 'zoho-visit',
@@ -129,7 +221,15 @@ const sources: AlbumSource[] = [
     title: 'E-Summit ’26 Startup Expo',
     category: 'Events',
     alt: 'Team receiving a memento from the Entrepreneurship Cell at the Startup Expo',
-    photos: [{ n: 1 }],
+    photos: [
+      { n: 1 },
+      {
+        n: 2,
+        contain: true,
+        caption: 'E-Summit ’26 memento from the Entrepreneurship Cell, SASTRA, 13 to 15 March 2026',
+        alt: 'Framed E-Summit ’26 memento',
+      },
+    ],
   },
   {
     id: 'events',
@@ -171,6 +271,7 @@ export const albums = sources.map((album) => ({
   title: album.title,
   category: album.category,
   photos: album.photos.map<GalleryPhoto>(({ n, portrait, contain, video, caption, alt }) => ({
+    n,
     thumb: `${base}/${album.id}/${pad(n)}-sm.jpg`,
     full: `${base}/${album.id}/${pad(n)}.jpg`,
     alt: alt ?? album.alt,
@@ -187,6 +288,7 @@ export const galleryCategories: GalleryCategory[] = [
   'Inauguration',
   'Awards',
   'Workshops',
+  'Announcements',
   'Visits',
   'Events',
   'Graduation',
@@ -199,4 +301,10 @@ export const allPhotos = albums.flatMap((album) => album.photos)
 
 export function getAlbum(id?: string) {
   return id ? albums.find((album) => album.id === id) : undefined
+}
+
+/** Position of photo number `n` in an album, or 0 if it is not there. */
+export function photoIndex(albumId: string | undefined, n: number) {
+  const index = getAlbum(albumId)?.photos.findIndex((photo) => photo.n === n) ?? -1
+  return index < 0 ? 0 : index
 }
