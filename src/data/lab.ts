@@ -171,7 +171,7 @@ export const team: Member[] = [
 /** Short facts for the strip under the Products row. */
 export const highlights = [
   { value: 'Best Paper', label: 'IEEE SPACE 2026, Bengaluru', target: 'milestones' },
-  { value: '₹49.50 lakh', label: 'TIC funding support, backed by TCS Foundation', target: 'milestones' },
+  { value: '₹1 Cr', label: 'Total funding support received', target: 'milestones' },
   { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'milestones' },
   { value: 'Mentored by', label: 'Mr. Ramprakash Ramamoorthy, Zoho and ManageEngine', target: 'visits' },
 ]
