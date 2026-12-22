@@ -347,9 +347,9 @@ export function LabSection() {
                         key={member.name}
                         className="flex flex-col items-start gap-3 rounded-xl border border-[#E5E5E5] bg-white/90 p-4 sm:flex-row"
                       >
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FEF3C7] text-sm font-semibold text-[#A16207]">
+                        <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FEF3C7] text-sm font-semibold text-[#A16207] ring-2 ring-white">
                           {member.photo ? (
-                            <img src={member.photo} alt={member.name} className="h-full w-full object-cover" />
+                            <img src={member.photo} alt={member.name} loading="lazy" className="h-full w-full object-cover" />
                           ) : (
                             initials(member.name)
                           )}

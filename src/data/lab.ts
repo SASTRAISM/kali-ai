@@ -304,24 +304,27 @@ export const visits: Visit[] = [
  * (no end date, or an end date in the current month or later) and "Past",
  * by today's date, so people move across on their own when their period ends.
  */
+/** Team portraits live in public/team/<slug>.jpg, cropped square around the face (240 × 240). */
+const teamPhoto = (slug: string) => `${import.meta.env.BASE_URL}team/${slug}.jpg`
+
 export const team: Member[] = [
   { name: 'Nithyakalyani', role: 'Research Associate and Project Manager (full time)', start: '2025-06' },
-  { name: 'Nikil PS', role: 'AI Fullstack Developer', start: '2025-12' },
-  { name: 'Nalla Perumal Aayush C', role: 'AI Forward Deployed Engineer', start: '2026-12' },
+  { name: 'Nikil PS', role: 'AI Fullstack Developer', start: '2025-12', photo: teamPhoto('nikil-ps') },
+  { name: 'Nalla Perumal Aayush C', role: 'AI Forward Deployed Engineer', start: '2026-12', photo: teamPhoto('nalla-perumal-aayush-c') },
   { name: 'Mithun', role: 'Virtual Laboratory Developer', start: '2026-12' },
   { name: 'Deepak', role: 'Virtual Laboratory Developer', start: '2026-12' },
   { name: 'Abhishek', role: 'Physical AI Intern', start: '2026-06', end: '2026-12' },
   { name: 'Harish Kumar', role: 'Physical AI Intern', start: '2026-06', end: '2026-12' },
-  { name: 'Mohita Varshini S', role: 'Intern', start: '2026-01', end: '2026-11' },
-  { name: 'Vasantham Sowmya', role: 'Intern', start: '2026-01', end: '2026-11' },
+  { name: 'Mohita Varshini S', role: 'Intern', start: '2026-01', end: '2026-11', photo: teamPhoto('mohita-varshini-s') },
+  { name: 'Vasantham Sowmya', role: 'Intern', start: '2026-01', end: '2026-11', photo: teamPhoto('vasantham-sowmya') },
   { name: 'Shabari M', role: 'Intern', start: '2026-06', end: '2026-07' },
-  { name: 'Varshini S', role: 'Intern', start: '2026-06', end: '2026-07' },
-  { name: 'Sakthi S', role: 'Intern', start: '2026-01', end: '2026-06' },
+  { name: 'Varshini S', role: 'Intern', start: '2026-06', end: '2026-07', photo: teamPhoto('varshini-s') },
+  { name: 'Sakthi S', role: 'Intern', start: '2026-01', end: '2026-06', photo: teamPhoto('sakthi-s') },
   { name: 'Challagandla Anantha Pavan', role: 'LLM Engineering Intern', start: '2025-12', end: '2026-06' },
-  { name: 'Sangam Jayavardhan Reddy', role: 'LLM Engineering Intern (Lead)', start: '2025-12', end: '2026-06' },
-  { name: 'Susrith Jonnalagadda', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
-  { name: 'Sai Tejeshwar Reddy Tera', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
-  { name: 'Manas Nair', role: 'AI Engineer', start: '2025-03', end: '2025-12' },
+  { name: 'Sangam Jayavardhan Reddy', role: 'LLM Engineering Intern (Lead)', start: '2025-12', end: '2026-06', photo: teamPhoto('sangam-jayavardhan-reddy') },
+  { name: 'Susrith Jonnalagadda', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12', photo: teamPhoto('susrith-jonnalagadda') },
+  { name: 'Sai Tejeshwar Reddy Tera', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12', photo: teamPhoto('sai-tejeshwar-reddy-tera') },
+  { name: 'Manas Nair', role: 'AI Engineer', start: '2025-03', end: '2025-12', photo: teamPhoto('manas-nair') },
 ]
 
 /** Short facts for the strip under the Products row. */
