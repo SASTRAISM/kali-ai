@@ -144,7 +144,7 @@ export const team: Member[] = [
   { name: 'Sangam Jayavardhan Reddy', role: 'LLM Engineering Intern (Lead)', start: '2025-12', end: '2026-06' },
   { name: 'Susrith Jonnalagadda', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
   { name: 'Sai Tejeshwar Reddy Tera', role: 'AI Fullstack Engineer (Consultant)', start: '2025-03', end: '2025-12' },
-  { name: 'Manas Nair', role: 'AI Engineer' },
+  { name: 'Manas Nair', role: 'AI Engineer', start: '2025-03', end: '2025-12' },
 ]
 
 /** Short facts for the strip under the Products row. */
