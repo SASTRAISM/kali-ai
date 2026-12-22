@@ -274,7 +274,7 @@ export const visits: Visit[] = [
     tag: 'Mentor',
     names: 'Mr. Ramprakash Ramamoorthy',
     affiliation: 'Director of AI Research, Zoho Corporation and ManageEngine',
-    note: 'Leads Zoho’s central AI team at Zoho Labs. Mentor to SARADHI AI.',
+    note: 'Leads Zoho’s central AI team at Zoho Labs.',
     photo: lab('zoho-visit.jpg'),
     photoHint: 'Mentoring session',
   },
@@ -331,7 +331,7 @@ export const highlights = [
   { value: '4th globally', label: 'IEEE Generative AI on Edge AI Challenge', target: 'awards' },
   {
     value: 'Mentored by',
-    label: 'Mr. Ramprakash Ramamoorthy, Director of AI Research at Zoho Corporation and ManageEngine, and mentor to SARADHI AI',
+    label: 'Mr. Ramprakash Ramamoorthy, Director of AI Research at Zoho Corporation and ManageEngine',
     target: 'visits',
   },
 ]
