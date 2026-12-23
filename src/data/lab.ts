@@ -340,3 +340,12 @@ export const highlights = [
 ]
 
 export { lab as labMedia }
+
+/** Where the lab is, and the company's official links. Used by the SASTRA band and the footer. */
+export const labLocation = {
+  name: 'VV126 AI & Robotics Lab',
+  place: 'SASTRA Deemed University, Thanjavur',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=SASTRA%20Deemed%20University%2C%20Thanjavur',
+}
+
+export const linkedinUrl = 'https://www.linkedin.com/company/saradhiai/posts/'

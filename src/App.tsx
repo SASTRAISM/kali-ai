@@ -12,6 +12,7 @@ import { WorkflowSection } from './components/landing/WorkflowSection'
 import { ProductShowcase } from './components/landing/ProductShowcase'
 import { HighlightsStrip } from './components/landing/HighlightsStrip'
 import { PhotoRibbon } from './components/landing/PhotoRibbon'
+import { LabBase } from './components/landing/LabBase'
 import { LabSection } from './components/landing/LabSection'
 import { ChatPage } from './components/pages/ChatPage'
 import { ProductPage } from './components/pages/ProductPage'
@@ -218,6 +219,7 @@ function App() {
       <main>
         <ProductShowcase onOpenProduct={(slug) => navigateTo(`/products/${slug}`)} />
         <HighlightsStrip />
+        <LabBase />
         <PhotoRibbon />
         <HeroSection onGetStarted={() => navigateTo('/sign-in')} />
         <TrustStrip />
