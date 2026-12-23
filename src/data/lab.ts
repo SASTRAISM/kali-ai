@@ -317,7 +317,7 @@ export const team: Member[] = [
   { name: 'Harish Kumar', role: 'Physical AI Intern', start: '2026-06', end: '2026-12', photo: teamPhoto('harish-kumar') },
   { name: 'Mohita Varshini S', role: 'Intern', start: '2026-01', end: '2026-11', photo: teamPhoto('mohita-varshini-s') },
   { name: 'Vasantham Sowmya', role: 'Intern', start: '2026-01', end: '2026-11', photo: teamPhoto('vasantham-sowmya') },
-  { name: 'Shabari M', role: 'Intern', start: '2026-06', end: '2026-07' },
+  { name: 'Shabari M', role: 'Intern', start: '2026-06', end: '2026-07', photo: teamPhoto('shabari-m') },
   { name: 'Varshini S', role: 'Intern', start: '2026-06', end: '2026-07', photo: teamPhoto('varshini-s') },
   { name: 'Sakthi S', role: 'Intern', start: '2026-01', end: '2026-06', photo: teamPhoto('sakthi-s') },
   { name: 'Challagandla Anantha Pavan', role: 'LLM Engineering Intern', start: '2025-12', end: '2026-06' },
